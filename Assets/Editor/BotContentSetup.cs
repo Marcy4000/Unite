@@ -9,7 +9,7 @@ using UnityEngine;
 public static class BotContentSetup
 {
     private static readonly string[] Compatible = { "Absol", "Cinderace", "Cresselia", "Duraludon", "Emboar", "Flareon", "Flygon",
-        "Glaceon", "Jolteon", "Marshadow", "Meowstic", "Sylveon", "Vaporeon" };
+        "Glaceon", "Jolteon", "Lucario", "Marshadow", "Meowstic", "Sylveon", "Trevenant", "Vaporeon" };
 
     [MenuItem("Tools/Bots/Create missing loadouts and map bindings")]
     public static void Configure()

@@ -52,6 +52,6 @@ public static class LucarioMoveRules
     }
     public static DamageInfo Meteor(ulong id) => DamageInfo.Tuned("lucario.meteormash", Damage(id, 1.67f, 8, 180));
     public static DamageInfo Bone(ulong id) => DamageInfo.Tuned("lucario.bonerush", Damage(id, 0.625f, 1, 50));
-    public static DamageInfo Combat(ulong id, bool plus) => DamageInfo.Tuned(plus ? "lucario.closecombat.plus" : "lucario.closecombat", Damage(id, plus ? 0.56f : 0.5f, 2, (short)(plus ? 69 : 60)));
+    public static DamageInfo Combat(ulong id, bool plus) => plus ? DamageInfo.Tuned("lucario.closecombat.plus", Damage(id, 0.56f, 2, 69)) : DamageInfo.Tuned("lucario.closecombat", Damage(id, 0.5f, 2, 60));
     public static DamageInfo Aura(ulong id) { var d = DamageInfo.Tuned("lucario.auracannon", Damage(id, 1.74f, 4, 210)); d.proprieties = DamageProprieties.IsUniteMove; return d; }
 }

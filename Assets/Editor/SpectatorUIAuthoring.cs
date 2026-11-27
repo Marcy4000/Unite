@@ -250,6 +250,7 @@ public static class SpectatorUIAuthoring
         var scroll = bar.gameObject.AddComponent<ScrollRect>();
         scroll.viewport = viewport; scroll.content = content; scroll.horizontal = true; scroll.vertical = false;
         scroll.movementType = ScrollRect.MovementType.Clamped;
+        scroll.scrollSensitivity = 40f;
         var state = Text("CameraState", root.transform, "Free camera", 20);
         Area(state.rectTransform, 0.35f, 0.24f, 0.3f, 0.035f);
         Set(view, "bar", bar); Set(view, "rosterContent", content); Set(view, "rosterViewport", viewport); Set(view, "cameraState", state);

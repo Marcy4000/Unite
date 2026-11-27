@@ -22,7 +22,7 @@ public class BotContentRegressionTests
         var builds = (Array)roster.GetType().GetField("loadouts").GetValue(roster);
         Assert.That(builds.Length, Is.GreaterThanOrEqualTo(26));
         var names = builds.Cast<object>().Select(b => ((UnityEngine.Object)b.GetType().GetField("pokemon").GetValue(b)).name).Distinct().ToArray();
-        Assert.That(names.Length, Is.EqualTo(13));
+        Assert.That(names.Length, Is.EqualTo(19));
         Assert.That(names, Does.Not.Contain("Lapras")); Assert.That(names, Does.Not.Contain("Sableye"));
         foreach (var build in builds)
             Assert.That(build.GetType().GetProperty("IsValid").GetValue(build), Is.True, ((UnityEngine.Object)build).name);

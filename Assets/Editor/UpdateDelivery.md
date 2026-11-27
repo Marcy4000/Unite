@@ -79,7 +79,8 @@ aws s3 sync Build/Updates/Upload/ s3://mapsandclothes/ \
   --endpoint-url https://57edf3816e58dd36363ff2bdedd95827.r2.cloudflarestorage.com \
   --region auto \
   --exclude '*/latest.json' \
-  --cache-control 'public,max-age=31536000,immutable'
+  --cache-control 'public,max-age=31536000,immutable' \
+  --profile unite-r2
 ```
 
 This uploads the generated folders at the bucket root, preserving their paths, and deliberately leaves out the live release pointers. Do not add `--delete`: older supported clients may still reference older files.
@@ -104,12 +105,13 @@ aws s3 cp Build/Updates/Upload/1/players/0.7.2/StandaloneWindows64/latest.json \
 Android:
 
 ```bash
-aws s3 cp Build/Updates/Upload/1/players/0.7.2/Android/latest.json \
-  s3://mapsandclothes/1/players/0.7.2/Android/latest.json \
+aws s3 cp Build/Updates/Upload/1/players/0.7.3/Android/latest.json \
+  s3://mapsandclothes/1/players/0.7.3/Android/latest.json \
   --endpoint-url https://57edf3816e58dd36363ff2bdedd95827.r2.cloudflarestorage.com \
   --region auto \
   --content-type application/json \
-  --cache-control 'no-cache,max-age=0,must-revalidate'
+  --cache-control 'no-cache,max-age=0,must-revalidate' \
+  --profile unite-r2
 ```
 
 Publishing latest.json makes that release available at the next boot. Do it only after its referenced patch, catalog and bundles are uploaded. Do not upload a manifest for a platform you have not built.

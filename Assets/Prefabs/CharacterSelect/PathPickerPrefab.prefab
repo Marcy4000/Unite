@@ -492,7 +492,7 @@ MonoBehaviour:
   m_Elasticity: 0.1
   m_Inertia: 1
   m_DecelerationRate: 0.135
-  m_ScrollSensitivity: 1
+  m_ScrollSensitivity: 40
   m_Viewport: {fileID: 3958558906477835002}
   m_HorizontalScrollbar: {fileID: 0}
   m_VerticalScrollbar: {fileID: 7537236207649831915}
@@ -1570,6 +1570,7 @@ GameObject:
   - component: {fileID: 6863036926238306015}
   - component: {fileID: 1662040033706845431}
   - component: {fileID: 9168372928154789876}
+  - component: {fileID: 2123815519199725158}
   m_Layer: 5
   m_Name: CloseButton
   m_TagString: Untagged
@@ -1679,6 +1680,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &2123815519199725158
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6662562669984197893}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09010d45efb7b5d4981dcce9c3efdec7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sounds: 12000000
+  PlayOnClick: 1
 --- !u!1 &6711307060362985025
 GameObject:
   m_ObjectHideFlags: 0
