@@ -12,13 +12,21 @@ public class MapWildPokemon : MonoBehaviour
 
     public MinimapIcon MinimapIcon => minimapIcon;
 
+    private void Awake() => minimapIcon = GetComponent<MinimapIcon>();
+
     public void Initialize(WildPokemonSpawner wildPokemon)
     {
-        minimapIcon = GetComponent<MinimapIcon>();
         this.wildPokemon = wildPokemon;
         StartCoroutine(SetInitialPosition());
 
         wildPokemon.OnShouldDestroyIcon += DestroyIcon;
+    }
+
+    public void EnlargeDot(float extraPixels)
+    {
+        RectTransform dot = icon.rectTransform;
+        dot.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, dot.rect.width + extraPixels);
+        dot.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, dot.rect.height + extraPixels);
     }
 
     private IEnumerator SetInitialPosition()
@@ -49,6 +57,6 @@ public class MapWildPokemon : MonoBehaviour
 
     private void OnDestroy()
     {
-        wildPokemon.OnShouldDestroyIcon -= DestroyIcon;
+        if (wildPokemon != null) wildPokemon.OnShouldDestroyIcon -= DestroyIcon;
     }
 }

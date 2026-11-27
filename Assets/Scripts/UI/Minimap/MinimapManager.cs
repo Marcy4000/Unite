@@ -171,10 +171,22 @@ public class MinimapManager : MonoBehaviour, IPointerDownHandler, IPointerUpHand
 
     public void CreateWildPokemonIcon(WildPokemonSpawner wildPokemonSpawner)
     {
+        CreateWildPokemonIcon().Initialize(wildPokemonSpawner);
+    }
+
+    public MapWildPokemon CreateWildPokemonCampIcon()
+    {
+        MapWildPokemon icon = CreateWildPokemonIcon();
+        icon.EnlargeDot(6f);
+        return icon;
+    }
+
+    private MapWildPokemon CreateWildPokemonIcon()
+    {
         GameObject icon = Instantiate(wildPokemonIconPrefab, minimapLayers[2]);
         MapWildPokemon wildPokemonIcon = icon.GetComponent<MapWildPokemon>();
-        wildPokemonIcon.Initialize(wildPokemonSpawner);
         wildPokemonIcon.MinimapIcon.Initialize(minimapRect, worldSizeX, worldSizeZ);
+        return wildPokemonIcon;
     }
 
     public void CreatePingIcon(Vector3 position)

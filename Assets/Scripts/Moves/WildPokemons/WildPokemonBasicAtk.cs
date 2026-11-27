@@ -44,6 +44,26 @@ public class WildPokemonBasicAtk : BasicAttackBase
         wildPokemonAI.AnimationManager.SetTrigger("BasicAttack");
     }
 
+    public void PerformRanged(Transform target)
+    {
+        if (!CombatTargeting.CanPokemonBeTargeted(target.gameObject, AimTarget.Enemy, Team.Neutral, true)
+            || !target.TryGetComponent(out Pokemon pokemon))
+        {
+            return;
+        }
+
+        Transform attacker = wildPokemonAI.transform;
+        Vector3 direction = target.position - attacker.position;
+        direction.y = 0;
+        if (direction.sqrMagnitude > 0)
+        {
+            attacker.rotation = Quaternion.LookRotation(direction);
+        }
+
+        pokemon.TakeDamageRPC(normalDamage);
+        wildPokemonAI.AnimationManager.SetTrigger("BasicAttack");
+    }
+
     private Transform GetClosestGameobject()
     {
         GameObject[] gameObjects = CombatTargeting.AimInCircleAtPosition(wildPokemonAI.transform.position, range, AimTarget.NonAlly, Team.Neutral);

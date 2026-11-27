@@ -18,15 +18,22 @@ public class WildPokemonSpawner : NetworkBehaviour
     [SerializeField] private List<float> specificRespawnTimes;
     [SerializeField] private float despawnTime;
     [SerializeField] private bool isObjective;
+    [SerializeField] private bool showMinimapIcon = true;
     [SerializeField] private int soldierLaneID;
     [SerializeField] private BuffToGive buffToGive;
     [SerializeField] private WildPokemonAISettings aiSettings;
 
-    private NetworkVariable<bool> isSpawned = new NetworkVariable<bool>(
-        false,
+    // A new generation also reaches clients when a KO and a spawn share a network tick.
+    private NetworkVariable<uint> activeSpawn = new NetworkVariable<uint>(
+        0,
         NetworkVariableReadPermission.Everyone,
         NetworkVariableWritePermission.Server);
 
+    private NetworkVariable<Vector3> campOffset = new NetworkVariable<Vector3>();
+    private bool isCampMember;
+    private Vector3 authoredPosition;
+
+    private uint spawnGeneration;
     private float timer;
     private bool spawnedFirstTime = false;
 
@@ -35,7 +42,8 @@ public class WildPokemonSpawner : NetworkBehaviour
 
     public WildPokemon WildPokemon => wildPokemon;
     public bool IsObjective => isObjective;
-    public bool HasLivingPokemon => isSpawned.Value;
+    public bool HasLivingPokemon => activeSpawn.Value != 0;
+    internal Vector3 CampOffset => campOffset.Value;
     public bool HasSpawnedOnce => spawnedFirstTime;
     public float RespawnCooldown => respawnCooldown;
     public RespawnType PokemonRespawnType => respawnType;
@@ -44,6 +52,13 @@ public class WildPokemonSpawner : NetworkBehaviour
     private StatusEffect blueBuff = new StatusEffect(StatusType.BlueBuff, 0f, false, 1);
 
     public event System.Action OnShouldDestroyIcon;
+
+    private void Awake()
+    {
+        authoredPosition = transform.localPosition;
+        WildPokemonCamp camp = GetComponentInParent<WildPokemonCamp>();
+        isCampMember = camp != null && camp.Contains(this);
+    }
 
     public override void OnNetworkSpawn()
     {
@@ -58,9 +73,15 @@ public class WildPokemonSpawner : NetworkBehaviour
 
         vision.IsVisiblyEligible = true;
         vision.OnVisibilityChanged += HandleVisibilityChanged;
-        isSpawned.OnValueChanged += HandleSpawnStateChanged;
+        activeSpawn.OnValueChanged += HandleSpawnStateChanged;
 
-        HandleSpawnStateChanged(isSpawned.Value, isSpawned.Value);
+        if (isCampMember)
+        {
+            campOffset.OnValueChanged += ApplyCampOffset;
+            ApplyCampOffset(Vector3.zero, campOffset.Value);
+        }
+
+        HandleSpawnStateChanged(activeSpawn.Value, activeSpawn.Value);
 
         StartCoroutine(FixVisionBug());
 
@@ -68,11 +89,11 @@ public class WildPokemonSpawner : NetworkBehaviour
         if (IsServer)
         {
             // --- Server-side Time Calculation ---
-            if (usesTimeRemaining)
+            if (!isCampMember && usesTimeRemaining)
             {
                 StartCoroutine(InitializeTimers());
             }
-            else
+            else if (!isCampMember)
             {
                 if (firstSpawnTime < 0) firstSpawnTime = Mathf.Infinity;
                 if (despawnTime < 0) despawnTime = Mathf.Infinity;
@@ -81,7 +102,8 @@ public class WildPokemonSpawner : NetworkBehaviour
 
             if (aiSettings.homePosition == Vector2.zero)
             {
-                aiSettings.homePosition = new Vector2(transform.position.x, transform.position.z);
+                Vector3 home = transform.position - campOffset.Value;
+                aiSettings.homePosition = new Vector2(home.x, home.z);
             }
         }
     }
@@ -122,7 +144,8 @@ public class WildPokemonSpawner : NetworkBehaviour
         {
             vision.OnVisibilityChanged -= HandleVisibilityChanged;
         }
-        isSpawned.OnValueChanged -= HandleSpawnStateChanged;
+        activeSpawn.OnValueChanged -= HandleSpawnStateChanged;
+        campOffset.OnValueChanged -= ApplyCampOffset;
 
         // Clean up potential icon if object is destroyed
         OnShouldDestroyIcon?.Invoke();
@@ -138,13 +161,13 @@ public class WildPokemonSpawner : NetworkBehaviour
         vision.enabled = true;
     }
 
-    private void HandleSpawnStateChanged(bool previousValue, bool newValue)
+    private void HandleSpawnStateChanged(uint previousValue, uint newValue)
     {
         if (!IsServer || IsHost)
         {
-            if (newValue == true)
+            if (newValue != 0)
             {
-                if (MinimapManager.Instance != null && !isObjective)
+                if (showMinimapIcon && !isCampMember && !isObjective && MinimapManager.Instance != null)
                 {
                     MinimapManager.Instance.CreateWildPokemonIcon(this);
                 }
@@ -163,7 +186,7 @@ public class WildPokemonSpawner : NetworkBehaviour
     {
         if ((!IsServer || IsHost) && visible)
         {
-            if (!isSpawned.Value)
+            if (!HasLivingPokemon)
             {
                 OnShouldDestroyIcon?.Invoke();
             }
@@ -172,7 +195,7 @@ public class WildPokemonSpawner : NetworkBehaviour
 
     private void Update()
     {
-        if (!IsServer || GameManager.Instance == null || GameManager.Instance.GameState != GameState.Playing)
+        if (isCampMember || !IsServer || GameManager.Instance == null || GameManager.Instance.GameState != GameState.Playing)
         {
             return;
         }
@@ -248,7 +271,7 @@ public class WildPokemonSpawner : NetworkBehaviour
 
     public void EnableSpawner()
     {
-        if (!IsServer) return;
+        if (!IsServer || isCampMember) return;
         firstSpawnTime = Mathf.Max(GameManager.Instance.GameTime, usesTimeRemaining ? GameManager.Instance.MAX_GAME_TIME - firstSpawnTime : firstSpawnTime);
         spawnedFirstTime = false;
 
@@ -260,6 +283,33 @@ public class WildPokemonSpawner : NetworkBehaviour
 
     public void SpawnPokemon()
     {
+        if (!isCampMember) SpawnPokemonInternal();
+    }
+
+    internal void SpawnCampMember(Vector3 offset)
+    {
+        campOffset.Value = offset;
+        SpawnPokemonInternal();
+        spawnedFirstTime |= HasLivingPokemon;
+    }
+
+    internal void DespawnCampMember()
+    {
+        if (wildPokemon == null) return;
+
+        WildPokemon member = wildPokemon;
+        ClearSpawnedPokemon();
+        member.NetworkObject.Despawn();
+    }
+
+    private void ApplyCampOffset(Vector3 previous, Vector3 offset)
+    {
+        transform.localPosition = authoredPosition;
+        transform.position += offset;
+    }
+
+    private void SpawnPokemonInternal()
+    {
         if (wildPokemon != null || !IsServer)
         {
             return;
@@ -267,7 +317,7 @@ public class WildPokemonSpawner : NetworkBehaviour
 
         // Determine the ID to use for spawning
         short idToUse;
-        if (availableWildPokemonIDs.Length > 0)
+        if (availableWildPokemonIDs != null && availableWildPokemonIDs.Length > 0)
         {
             idToUse = (short)availableWildPokemonIDs[Random.Range(0, availableWildPokemonIDs.Length)];
         }
@@ -305,7 +355,7 @@ public class WildPokemonSpawner : NetworkBehaviour
             wildPokemon.Pokemon.AddStatusEffect(buffToGive == BuffToGive.RedBuff ? redBuff : blueBuff);
         }
 
-        isSpawned.Value = true;
+        activeSpawn.Value = ++spawnGeneration;
     }
 
     private void InitializeAISettings()
@@ -314,7 +364,11 @@ public class WildPokemonSpawner : NetworkBehaviour
 
         if (wildPokemon.TryGetComponent(out WildPokemonAI wildPokemonAI))
         {
-            wildPokemonAI.Initialize(aiSettings);
+            WildPokemonAISettings settings = aiSettings;
+            Vector2 offset = new Vector2(campOffset.Value.x, campOffset.Value.z);
+            settings.homePosition += offset;
+            settings.positionToMoveTo += offset;
+            wildPokemonAI.Initialize(settings);
         }
         wildPokemon.Pokemon.OnPokemonInitialized -= InitializeAISettings;
     }
@@ -343,6 +397,18 @@ public class WildPokemonSpawner : NetworkBehaviour
     {
         if (!IsServer) return;
 
+        ClearSpawnedPokemon();
+
+        if (!isCampMember && respawnType == RespawnType.TimedRespawn)
+        {
+            timer = respawnCooldown;
+        }
+
+        if (!isCampMember) ConfirmPokemonDeathClientRpc();
+    }
+
+    private void ClearSpawnedPokemon()
+    {
         if (wildPokemon != null)
         {
             wildPokemon.Pokemon.OnDeath -= HandlePokemonDeath;
@@ -350,15 +416,7 @@ public class WildPokemonSpawner : NetworkBehaviour
             wildPokemon = null;
         }
 
-
-        isSpawned.Value = false;
-
-        if (respawnType == RespawnType.TimedRespawn)
-        {
-            timer = respawnCooldown;
-        }
-
-        ConfirmPokemonDeathClientRpc();
+        activeSpawn.Value = 0;
     }
 
     [Rpc(SendTo.ClientsAndHost)]

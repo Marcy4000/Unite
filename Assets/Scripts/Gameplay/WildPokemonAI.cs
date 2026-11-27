@@ -390,7 +390,14 @@ public partial class WildPokemonAI : NetworkBehaviour
 
         if (basicAttackStatus.HasStatus(ActionStatusType.None))
         {
-            basicAttack.Perform(false);
+            if (aiSettings.rangedBasicAttack)
+            {
+                basicAttack.PerformRanged(currentTarget);
+            }
+            else
+            {
+                basicAttack.Perform(false);
+            }
             basicAttackStatus.AddStatus(ActionStatusType.Cooldown);
             basicAttackStatus.Cooldown = 1f;
         }
@@ -492,6 +499,7 @@ public struct WildPokemonAISettings : INetworkSerializable
     public float homeRadius;
     public float noticeRadius;
     public float basicAttackRange;
+    public bool rangedBasicAttack;
 
     public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
     {
@@ -502,5 +510,6 @@ public struct WildPokemonAISettings : INetworkSerializable
         serializer.SerializeValue(ref homeRadius);
         serializer.SerializeValue(ref noticeRadius);
         serializer.SerializeValue(ref basicAttackRange);
+        serializer.SerializeValue(ref rangedBasicAttack);
     }
 }
