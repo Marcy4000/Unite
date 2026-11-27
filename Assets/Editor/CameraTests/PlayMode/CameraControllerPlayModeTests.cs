@@ -80,6 +80,50 @@ public class CameraControllerPlayModeTests
     }
 
     [UnityTest]
+    public IEnumerator MinimapHoldTracksPointerAndRestoresFollowOnRelease()
+    {
+#if UNITY_EDITOR
+        ((Behaviour)controller).enabled = true;
+        var minimapType = Type.GetType("MinimapManager, Assembly-CSharp", true);
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/DefaultObjects.prefab");
+        var minimap = UnityEngine.Object.Instantiate(prefab.GetComponentInChildren(minimapType, true), root.transform);
+        var map = (RectTransform)minimapType.GetField("minimapRect").GetValue(minimap);
+        var frame = (RectTransform)minimapType.GetField("cameraFrame", PrivateInstance).GetValue(minimap);
+        Assert.That(frame.GetComponent<Image>().sprite.name, Does.StartWith("t_Ingame_camera_frame"));
+        Assert.That(frame.GetComponent<Image>().raycastTarget, Is.False);
+
+        var pointer = new PointerEventData(null)
+        {
+            button = PointerEventData.InputButton.Left,
+            position = RectTransformUtility.WorldToScreenPoint(null, map.TransformPoint(map.rect.center))
+        };
+        ((IPointerDownHandler)minimap).OnPointerDown(pointer);
+        Assert.That(camera.Follow, Is.Null);
+        yield return null;
+        Assert.That(frame.gameObject.activeSelf, Is.True);
+        Assert.That(frame.anchoredPosition.magnitude, Is.LessThan(0.001f));
+
+        Vector2 offset = new Vector2(map.rect.width / 4f, map.rect.height / 4f);
+        pointer.position = RectTransformUtility.WorldToScreenPoint(null, map.TransformPoint(map.rect.center + offset));
+        ((IDragHandler)minimap).OnDrag(pointer);
+        yield return null;
+        Assert.That(Vector2.Distance(frame.anchoredPosition, offset), Is.LessThan(0.001f));
+
+        ((IPointerUpHandler)minimap).OnPointerUp(pointer);
+        Assert.That(camera.Follow, Is.SameAs(target));
+        yield return null;
+        Assert.That(frame.gameObject.activeSelf, Is.False);
+
+        Invoke("BeginTouchPan");
+        yield return null;
+        Assert.That(frame.gameObject.activeSelf, Is.True);
+        Invoke("EndTouchPan");
+#else
+        yield break;
+#endif
+    }
+
+    [UnityTest]
     public IEnumerator SpectatorStartupFollowsFirstRosterCardOnceAfterCameraAndPlayersAreReady()
     {
         var hudType = Type.GetType("SpectatorBattleHUD, Assembly-CSharp", true);

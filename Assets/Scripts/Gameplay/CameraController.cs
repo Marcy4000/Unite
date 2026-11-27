@@ -18,6 +18,8 @@ public partial class CameraController : MonoBehaviour
     private bool forcePanning;
     private bool keyboardPanning;
     private bool touchPanning;
+    private bool minimapPanning;
+    private Vector3 positionBeforeMinimapPan;
     private Transform cameraTransform;
     private Transform playerTransform;
     private bool spectatorMode;
@@ -172,9 +174,52 @@ public partial class CameraController : MonoBehaviour
         SetPanning(forcePanning || keyboardPanning || touchPanning);
     }
 
+    public bool BeginMinimapPan(Vector3 position)
+    {
+        if (!isActiveAndEnabled || virtualCamera == null || playerTransform == null
+            || touchPanning || minimapPanning || !TryGetMapCenter(out Vector3 center))
+            return false;
+
+        cameraTransform = virtualCamera.transform;
+        positionBeforeMinimapPan = cameraTransform.position;
+        minimapPanning = true;
+        SetPanning(true);
+        cameraTransform.position += position - center;
+        return true;
+    }
+
+    public void DragMinimapPan(Vector3 position)
+    {
+        if (minimapPanning && TryGetMapCenter(out Vector3 center))
+            cameraTransform.position += position - center;
+    }
+
+    public void EndMinimapPan()
+    {
+        if (!minimapPanning) return;
+        minimapPanning = false;
+        bool resumePan = forcePanning || keyboardPanning || spectatorWaitingForReturn;
+        if (resumePan && cameraTransform != null) cameraTransform.position = positionBeforeMinimapPan;
+        SetPanning(resumePan);
+    }
+
+    public bool TryGetMapCenter(out Vector3 center)
+    {
+        center = default;
+        if (virtualCamera == null) return false;
+
+        Transform view = virtualCamera.transform;
+        var viewRay = new Ray(view.position, view.forward);
+        var ground = new Plane(Vector3.up, Vector3.zero);
+        if (!ground.Raycast(viewRay, out float distance)) return false;
+
+        center = viewRay.GetPoint(distance);
+        return true;
+    }
+
     public bool BeginTouchPan()
     {
-        if (virtualCamera == null || playerTransform == null) return false;
+        if (virtualCamera == null || playerTransform == null || minimapPanning) return false;
 
         cameraTransform = virtualCamera.transform;
         touchPanning = true;
@@ -202,6 +247,7 @@ public partial class CameraController : MonoBehaviour
 
     private void SetPanning(bool value)
     {
+        value |= minimapPanning;
         if (value) ClearSkillAim(); // Explicit keyboard/touch/death panning wins.
         isPanning = value;
         if (virtualCamera == null) return;
@@ -310,7 +356,7 @@ public partial class CameraController : MonoBehaviour
             bool panHeld = InputManager.Instance.Controls.PanCamera.ShouldPan.IsPressed();
             // Same actions/bindings as normal play. Unlocked observers can pan
             // continuously; a locked observer uses the existing pan modifier.
-            if (!touchPanning && moveInput.sqrMagnitude > 0.001f && (forcePanning || panHeld))
+            if (!minimapPanning && !touchPanning && moveInput.sqrMagnitude > 0.001f && (forcePanning || panHeld))
             {
                 UnlockSpectator();
                 PanCamera();
@@ -333,7 +379,7 @@ public partial class CameraController : MonoBehaviour
             }
         }
 
-        if (isPanning && !touchPanning)
+        if (isPanning && !minimapPanning && !touchPanning)
         {
             moveInput = InputManager.Instance.Controls.PanCamera.CameraMove.ReadValue<Vector2>();
             PanCamera();

@@ -1,12 +1,18 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using System.Collections.Generic;
 
-public class MinimapManager : MonoBehaviour
+public class MinimapManager : MonoBehaviour, IPointerDownHandler, IPointerUpHandler,
+    IInitializePotentialDragHandler, IDragHandler, IEndDragHandler
 {
     public static MinimapManager Instance;
     private readonly Dictionary<PlayerManager, MapPlayerIcon> playerIcons = new();
 
     public RectTransform minimapRect;
+    [SerializeField] private RectTransform cameraFrame;
+
+    private int? panPointerId;
+    private CameraController panCamera;
 
     [SerializeField] private RectTransform[] minimapLayers;
 
@@ -22,6 +28,103 @@ public class MinimapManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+    }
+
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        if (!isActiveAndEnabled || panPointerId.HasValue || eventData.button != PointerEventData.InputButton.Left
+            || !TryGetMapPosition(eventData, out Vector3 position))
+            return;
+
+        CameraController camera = CameraController.Instance;
+        if (camera == null || !camera.BeginMinimapPan(position)) return;
+
+        panPointerId = eventData.pointerId;
+        panCamera = camera;
+    }
+
+    public void OnInitializePotentialDrag(PointerEventData eventData)
+    {
+        eventData.useDragThreshold = false;
+    }
+
+    public void OnDrag(PointerEventData eventData)
+    {
+        if (panPointerId == eventData.pointerId && panCamera != null
+            && TryGetMapPosition(eventData, out Vector3 position))
+            panCamera.DragMinimapPan(position);
+    }
+
+    public void OnPointerUp(PointerEventData eventData)
+    {
+        if (panPointerId == eventData.pointerId && eventData.button == PointerEventData.InputButton.Left)
+            ReleasePan();
+    }
+
+    public void OnEndDrag(PointerEventData eventData)
+    {
+        OnPointerUp(eventData);
+    }
+
+    private bool TryGetMapPosition(PointerEventData eventData, out Vector3 position)
+    {
+        position = default;
+        if (minimapRect == null
+            || !RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                minimapRect, eventData.position, eventData.pressEventCamera, out Vector2 localPoint))
+            return false;
+
+        Rect rect = minimapRect.rect;
+        if (rect.width <= 0f || rect.height <= 0f) return false;
+
+        Vector2 offset = new Vector2(
+            Mathf.Clamp(localPoint.x, rect.xMin, rect.xMax),
+            Mathf.Clamp(localPoint.y, rect.yMin, rect.yMax)) - rect.center;
+        position = new Vector3(
+            offset.x / rect.width * worldSizeX, 0f, offset.y / rect.height * worldSizeZ);
+        return true;
+    }
+
+    private void LateUpdate()
+    {
+        if (cameraFrame == null) return;
+
+        CameraController camera = CameraController.Instance;
+        if (minimapRect != null && camera != null && camera.isActiveAndEnabled && camera.IsPanning
+            && camera.TryGetMapCenter(out Vector3 center))
+        {
+            Rect rect = minimapRect.rect;
+            cameraFrame.anchoredPosition = new Vector2(
+                center.x / worldSizeX * rect.width, center.z / worldSizeZ * rect.height);
+            if (!cameraFrame.gameObject.activeSelf) cameraFrame.gameObject.SetActive(true);
+        }
+        else if (cameraFrame.gameObject.activeSelf)
+        {
+            cameraFrame.gameObject.SetActive(false);
+        }
+    }
+
+    private void ReleasePan()
+    {
+        if (panCamera != null) panCamera.EndMinimapPan();
+        panCamera = null;
+        panPointerId = null;
+    }
+
+    private void OnDisable()
+    {
+        ReleasePan();
+        if (cameraFrame != null) cameraFrame.gameObject.SetActive(false);
+    }
+
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (!hasFocus) ReleasePan();
+    }
+
+    private void OnApplicationPause(bool isPaused)
+    {
+        if (isPaused) ReleasePan();
     }
 
     public void CreatePlayerIcon(PlayerManager player)
