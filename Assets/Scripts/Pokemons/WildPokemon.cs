@@ -170,6 +170,7 @@ public class WildPokemon : NetworkBehaviour
             buff.Duration = 70f;
 
             player.Pokemon.AddStatusEffect(buff);
+            Unite.Statistics.MatchStatisticsHooks.RecordBuffClaimed(player, false);
         }
         else if (pokemon.HasStatusEffect(StatusType.RedBuff))
         {
@@ -187,6 +188,7 @@ public class WildPokemon : NetworkBehaviour
             buff.Duration = 70f;
 
             player.Pokemon.AddStatusEffect(buff);
+            Unite.Statistics.MatchStatisticsHooks.RecordBuffClaimed(player, true);
         }
     }
 
@@ -270,7 +272,10 @@ public class WildPokemon : NetworkBehaviour
                 continue;
             }
 
-            player.GainEnergyRPC(RayquazaBuff.EnergyReward(player.NetworkObjectId == info.attackerId));
+            ushort rayquazaEnergy = RayquazaBuff.EnergyReward(player.NetworkObjectId == info.attackerId);
+            int gainedRayquazaEnergy = Mathf.Min(rayquazaEnergy, player.AvailableEnergy());
+            player.GainEnergyRPC(rayquazaEnergy);
+            if (gainedRayquazaEnergy > 0) Unite.Statistics.MatchStatisticsHooks.RecordEnergyCollected(player, gainedRayquazaEnergy);
             if (player.PlayerState != PlayerState.Dead && player.Pokemon.CurrentHp > 0)
             {
                 // Replace rather than stack if a capture is repeated in a custom match.
@@ -379,11 +384,14 @@ public class WildPokemon : NetworkBehaviour
         if (attacker.AvailableEnergy() >= EnergyYield)
         {
             attacker.GainEnergyRPC(EnergyYield);
+            if (EnergyYield > 0) Unite.Statistics.MatchStatisticsHooks.RecordEnergyCollected(attacker, EnergyYield);
         }
         else
         {
             SpawnEnergy((short)(EnergyYield - attacker.AvailableEnergy()));
-            attacker.GainEnergyRPC(attacker.AvailableEnergy());
+            ushort gained = attacker.AvailableEnergy();
+            attacker.GainEnergyRPC(gained);
+            if (gained > 0) Unite.Statistics.MatchStatisticsHooks.RecordEnergyCollected(attacker, gained);
         }
     }
 

@@ -343,6 +343,7 @@ public class BigJumpPad : NetworkBehaviour
         player.Pokemon.AddStatusEffect(new StatusEffect(StatusType.Invincible, jumpTime, true, 0));
 
         StartJumpForPlayerRPC(player.NetworkObjectId, targetPosition.position, RpcTarget.Single(player.OwnerClientId, RpcTargetUse.Temp));
+        Unite.Statistics.MatchStatisticsHooks.RecordJumpPadUsed(player, true);
 
         yield return new WaitForSeconds(jumpTime);
 

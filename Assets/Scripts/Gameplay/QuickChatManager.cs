@@ -15,6 +15,11 @@ public class QuickChatManager : NetworkBehaviour
     [Rpc(SendTo.ClientsAndHost)]
     public void SendQuickChatMessageRPC(QuickChatMessage message)
     {
+        if (IsServer)
+        {
+            Unite.Statistics.MatchStatisticsHooks.RecordServerActionStat(message.senderId, Unite.Statistics.StatKey.QuickChatsSent);
+        }
+
         if (message.sendingTeam != LobbyController.Instance.GetLocalPlayerTeam())
             return;
 

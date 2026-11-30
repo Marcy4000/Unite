@@ -44,6 +44,21 @@ public partial class PlayerManager : NetworkBehaviour
     private BattleActionStatus recallStatus = new BattleActionStatus(0);
     private NetworkVariable<float> scoreGuageValue = new NetworkVariable<float>(writePerm:NetworkVariableWritePermission.Owner);
     private bool isScoring = false;
+    private bool serverIsScoring = false;
+
+    public bool IsServerScoring => serverIsScoring;
+
+    internal void SetServerScoringState(bool active)
+    {
+        if (IsServer) serverIsScoring = active;
+    }
+
+    internal void NotifyScoringInterruptedByServer(ulong interrupterNetId)
+    {
+        if (!IsServer || !serverIsScoring) return;
+        serverIsScoring = false;
+        Unite.Statistics.MatchStatisticsHooks.RecordScoringInterrupted(interrupterNetId);
+    }
 
     private bool isRecalling;
     private float recallTime;
@@ -209,9 +224,9 @@ public partial class PlayerManager : NetworkBehaviour
             pokemon.OnOtherPokemonKilled += OnOtherPokemonKilled;
             playerState.OnValueChanged += OnPlayerStateChange;
 
-            movesController.onBasicAttackPerformed += () => CancelRecall();
-            movesController.onMovePerformed += (MoveBase) => CancelRecall();
-            movesController.onBattleItemUsed += () => CancelRecall();
+            movesController.onBasicAttackPerformed += () => { CancelRecall(); Unite.Statistics.MatchStatisticsHooks.ReportOwnerActionStat(this, Unite.Statistics.StatKey.BasicAttacksPerformed); };
+            movesController.onMovePerformed += (MoveBase move) => { CancelRecall(); ReportPerformedMoveStat(move); };
+            movesController.onBattleItemUsed += () => { CancelRecall(); Unite.Statistics.MatchStatisticsHooks.ReportOwnerActionStat(this, Unite.Statistics.StatKey.BattleItemUses); };
             recallStatus.OnStatusChange += () =>
             {
                 if (!recallStatus.HasStatus(ActionStatusType.None))
@@ -632,7 +647,25 @@ public partial class PlayerManager : NetworkBehaviour
         if (recallTime > 0) return;
         Transform spawnpoint = GetSpawnPoint();
         UpdatePosAndRotRPC(spawnpoint.position, spawnpoint.rotation);
+        Unite.Statistics.MatchStatisticsHooks.ReportOwnerActionStat(this, Unite.Statistics.StatKey.RecallsCompleted);
         CancelRecall();
+    }
+
+    private void ReportPerformedMoveStat(MoveBase move)
+    {
+        if (move == null || movesController == null) return;
+        MoveType slot = movesController.GetMoveSlot(move);
+        Unite.Statistics.StatKey key = slot switch
+        {
+            MoveType.MoveA => Unite.Statistics.StatKey.MoveAUses,
+            MoveType.MoveB => Unite.Statistics.StatKey.MoveBUses,
+            MoveType.UniteMove => Unite.Statistics.StatKey.UniteMoveUses,
+            _ => Unite.Statistics.StatKey.None
+        };
+        if (key != Unite.Statistics.StatKey.None)
+        {
+            Unite.Statistics.MatchStatisticsHooks.ReportOwnerActionStat(this, key);
+        }
     }
 
     private void StartRecalling()
@@ -933,6 +966,8 @@ public partial class PlayerManager : NetworkBehaviour
     [Rpc(SendTo.Server)]
     private void SpawnEnergyOnDeathRPC(ushort amount)
     {
+        serverIsScoring = false;
+        if (amount > 0) Unite.Statistics.MatchStatisticsHooks.RecordEnergyDropped(this, amount);
         AeosEnergyDropper.SpawnDrops(transform.position, amount, GetAeosEnergyDropSettings());
     }
 

@@ -22,7 +22,7 @@ public enum GameState
     Ended
 }
 
-public class GameManager : NetworkBehaviour
+public partial class GameManager : NetworkBehaviour
 {
     public static GameManager Instance;
     public static event Action<GameManager> OnInstanceAvailable;
@@ -272,6 +272,7 @@ public class GameManager : NetworkBehaviour
         MAX_GAME_TIME = currentMap.gameTime;
 
         InitializePassiveExpQueue();
+        InitializeMatchStatistics();
 
         StartCoroutine(HandlePassiveExp());
         StartCoroutine(HandleFarmLevelUps());
@@ -308,10 +309,12 @@ public class GameManager : NetworkBehaviour
         finalStretch.OnValueChanged -= OnFinalStretchChanged;
         if (surrenderManager != null) surrenderManager.onSurrenderVoteResult -= OnTeamSurrendered;
         if (startAnimationUI != null) startAnimationUI.OnAnimationComplete -= OnStartAnimationComplete;
+        CleanupMatchStatistics();
     }
 
     private void GameStateChanged(GameState previous, GameState current)
     {
+        OnMatchStatisticsStateChanged(current);
         onGameStateChanged?.Invoke(current);
         if (current == GameState.Starting)
         {
@@ -346,6 +349,7 @@ public class GameManager : NetworkBehaviour
     {
         if (player == null || players.Contains(player)) return;
         players.Add(player);
+        RegisterStatisticsParticipant(player);
         OnPlayerAdded?.Invoke(player);
     }
 
@@ -441,6 +445,7 @@ public class GameManager : NetworkBehaviour
             if (IsServer)
             {
                 gameTime.Value += Time.deltaTime;
+                TickMatchStatistics(Time.deltaTime);
 
                 switch (currentMap.gameMode)
                 {
@@ -449,7 +454,9 @@ public class GameManager : NetworkBehaviour
                         {
                             gameTime.Value = MAX_GAME_TIME;
 
-                            EndGameRPC(GenerateGameResults());
+                            GameResults timedResults = GenerateGameResults();
+                            if (UniteRoyaleManager.Instance == null) FinalizeAndBroadcastStandardMatchStatistics(timedResults);
+                            EndGameRPC(timedResults);
                         }
                         else if (gameTime.Value >= FINAL_STRETCH_TIME && !finalStretch.Value)
                         {
@@ -464,7 +471,9 @@ public class GameManager : NetworkBehaviour
 
                         if (blueTeamScore.Value >= currentMap.maxScore || orangeTeamScore.Value >= currentMap.maxScore)
                         {
-                            EndGameRPC(GenerateGameResults());
+                            GameResults timelessResults = GenerateGameResults();
+                            if (UniteRoyaleManager.Instance == null) FinalizeAndBroadcastStandardMatchStatistics(timelessResults);
+                            EndGameRPC(timelessResults);
                         }
                         break;
                     default:
@@ -534,6 +543,11 @@ public class GameManager : NetworkBehaviour
             PlayerManager scorer = pokemon.GetComponent<PlayerManager>();
             if (scorer != null) scorer.HeldItemManager?.OnScore(info.scoredPoints);
             if (scorer != null && info.scoredPoints > 0) scorer.MovesController?.GrantLegacyItemEnergy(12000);
+            if (scorer != null)
+            {
+                scorer.SetServerScoringState(false);
+                Unite.Statistics.MatchStatisticsHooks.RecordGoalScored(scorer, info.scoredPoints);
+            }
             RecordResultScore(pokemon.TeamMember.Team, info.scoredPoints, scorer != null ? scorer.LobbyPlayer.Id : string.Empty);
 
             if (pokemon.Type == PokemonType.Player)
@@ -579,6 +593,7 @@ public class GameManager : NetworkBehaviour
         results.Surrendered = true;
         results.WinningTeam = orangeTeam == Team.Orange ? Team.Blue : Team.Orange;
 
+        if (UniteRoyaleManager.Instance == null) FinalizeAndBroadcastStandardMatchStatistics(results);
         EndGameRPC(results);
     }
 
@@ -617,6 +632,7 @@ public class GameManager : NetworkBehaviour
         }
 
         GameResults results = GenerateGameResults();
+        if (UniteRoyaleManager.Instance == null) FinalizeAndBroadcastStandardMatchStatistics(results);
         EndGameRPC(results);
     }
 
@@ -680,6 +696,7 @@ public class GameManager : NetworkBehaviour
     {
         contentLoadGeneration++;
         DetachNetworkEvents();
+        CleanupMatchStatistics();
         if (Instance == this) Instance = null;
         if (pokemonHandle.IsValid()) Addressables.Release(pokemonHandle);
         // Disconnects can destroy this object before either operation completes.

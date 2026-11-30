@@ -139,6 +139,7 @@ public class SmallJumpPad : NetworkBehaviour
         ShowGaugeToPlayerRPC(player.OwnerClientId, false);
         jumpPadAnimator.Play("Jump");
         player.Pokemon.AddStatusEffect(new StatusEffect(StatusType.Invincible, jumpTime, true, 0));
+        Unite.Statistics.MatchStatisticsHooks.RecordJumpPadUsed(player, false);
 
         yield return new WaitForSeconds(jumpTime); // Simulate jump duration
 

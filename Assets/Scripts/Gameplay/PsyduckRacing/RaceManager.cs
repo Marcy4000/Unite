@@ -137,7 +137,12 @@ public class RaceManager : NetworkBehaviour
         spawnedObject.GetComponent<NetworkObject>().SpawnWithOwnership(player.OwnerClientId, true);
         var lapCounter = spawnedObject.GetComponent<RaceLapCounter>();
         lapCounter.InitializeRPC(player.NetworkObjectId);
-        lapCounter.OnLapChanged += lap => OnPlayerLapCompleted(lapCounter);
+        lapCounter.OnLapChanged += lap =>
+        {
+            if (lap > 1 && lap <= TOTAL_LAPS + 1)
+                Unite.Statistics.MatchStatisticsHooks.RecordServerActionStat(lapCounter.AssignedPlayerID, Unite.Statistics.StatKey.RaceLapsCompleted);
+            OnPlayerLapCompleted(lapCounter);
+        };
         playerLapCounters.Add(player.NetworkObjectId, lapCounter);
         NotifyPlayersInitializedRPC();
     }
@@ -203,6 +208,7 @@ public class RaceManager : NetworkBehaviour
 
             short finishedPlace = (short)(racePlayerResults.Count + 1);
             racePlayerResults.Add(new RacePlayerResult(player.LobbyPlayer.Id, finishedPlace, GameManager.Instance.GameTime));
+            Unite.Statistics.MatchStatisticsHooks.RecordRaceFinished(player, finishedPlace, GameManager.Instance.GameTime);
             lapCounter.SetCurrentPlaceRPC(finishedPlace);
             lapCounter.SetRaceFinishedRPC(true);
 
@@ -225,7 +231,9 @@ public class RaceManager : NetworkBehaviour
         // their count with the live roster can finish early or never finish.
         if (raceEnded || !AreRemainingRacersFinished()) return;
         raceEnded = true;
-        EndGameRPC(GenerateRaceResults());
+        var results = GenerateRaceResults();
+        GameManager.Instance?.FinalizeAndBroadcastRaceMatchStatistics(results);
+        EndGameRPC(results);
     }
 
     [Rpc(SendTo.SpecifiedInParams)]

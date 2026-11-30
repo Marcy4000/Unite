@@ -13,6 +13,19 @@ public class HeldItemManager : NetworkBehaviour
 
     public bool Has(AvailableHeldItems item) => (equipment.Value & (1UL << (int)item)) != 0;
 
+    public AvailableHeldItems[] GetEquippedItems()
+    {
+        ulong mask = equipment.Value;
+        if (mask == 0) return System.Array.Empty<AvailableHeldItems>();
+        var list = new List<AvailableHeldItems>(3);
+        foreach (AvailableHeldItems item in System.Enum.GetValues(typeof(AvailableHeldItems)))
+        {
+            if (item == AvailableHeldItems.None) continue;
+            if ((mask & (1UL << (int)item)) != 0) list.Add(item);
+        }
+        return list.ToArray();
+    }
+
     public float DamageMultiplier
     {
         get
@@ -93,6 +106,7 @@ public class HeldItemManager : NetworkBehaviour
         if (player == null) return;
         if (active && (player.Pokemon.CurrentHp <= 0 || player.CurrentEnergy == 0 || player.GoalZone == null
             || !player.GoalZone.IsActive || player.GoalZone.Team == player.CurrentTeam.Team)) return;
+        player.SetServerScoringState(active);
         foreach (HeldItemRuntime item in items) item.Scoring(active);
     }
 

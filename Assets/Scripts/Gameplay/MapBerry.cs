@@ -68,6 +68,7 @@ public class MapBerry : NetworkBehaviour
                     break;
             }
             PlayBerrySound(player);
+            Unite.Statistics.MatchStatisticsHooks.RecordBerryEaten(player, berryType);
             isCollected.Value = true;
         }
     }

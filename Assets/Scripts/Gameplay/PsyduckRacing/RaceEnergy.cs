@@ -49,6 +49,7 @@ public class RaceEnergy : NetworkBehaviour
         {
             PlayerManager playerController = other.gameObject.GetComponent<PlayerManager>();
             ReduceCooldownRPC(playerController.NetworkObjectId, RpcTarget.Single(playerController.OwnerClientId, RpcTargetUse.Temp));
+            Unite.Statistics.MatchStatisticsHooks.RecordServerActionStat(playerController.NetworkObjectId, Unite.Statistics.StatKey.RaceEnergyPickups);
             isActive = false;
             timer = 20f;
             UpdateModelVisibilityRPC(false);

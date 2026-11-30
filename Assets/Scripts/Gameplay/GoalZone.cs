@@ -316,9 +316,9 @@ public class GoalZone : NetworkBehaviour
         GameManager.Instance.GoalScoredRpc(score);
 
         if (IsServer) {
-            currentScore.Value += amount;
+            ApplyScoredPointsOnServer(amount, scorerID);
         } else {
-            SetCurrentScoreRPC(currentScore.Value + amount);
+            ApplyScoredPointsServerRPC(amount, scorerID);
         }
 
         return amount;
@@ -328,6 +328,21 @@ public class GoalZone : NetworkBehaviour
     private void SetCurrentScoreRPC(int amount)
     {
         currentScore.Value = amount;
+    }
+
+    [Rpc(SendTo.Server)]
+    private void ApplyScoredPointsServerRPC(int scoredAmount, ulong scorerID)
+    {
+        ApplyScoredPointsOnServer(scoredAmount, scorerID);
+    }
+
+    private void ApplyScoredPointsOnServer(int scoredAmount, ulong scorerID)
+    {
+        int previousScore = currentScore.Value;
+        currentScore.Value = previousScore + scoredAmount;
+        bool destroyedGoalZone = goalTier > 0 && maxScore > 0 && previousScore < maxScore && currentScore.Value >= maxScore;
+        int overcap = destroyedGoalZone ? Mathf.Max(0, currentScore.Value - maxScore) : 0;
+        Unite.Statistics.MatchStatisticsHooks.RecordGoalZoneImpact(scorerID, overcap, destroyedGoalZone);
     }
 
     private void UpdateGraphics(int previous, int current)

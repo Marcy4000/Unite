@@ -55,6 +55,7 @@ public class RaceItemBox : NetworkBehaviour
             if (selection.moves == null || selection.moves.Count == 0) return;
 
             LearnMoveRPC(index, Random.Range(0, selection.moves.Count), playerController.NetworkObjectId, RpcTarget.Single(playerController.OwnerClientId, RpcTargetUse.Temp));
+            Unite.Statistics.MatchStatisticsHooks.RecordServerActionStat(playerController.NetworkObjectId, Unite.Statistics.StatKey.RaceItemBoxesCollected);
 
             isActive = false;
             timer = 2f;

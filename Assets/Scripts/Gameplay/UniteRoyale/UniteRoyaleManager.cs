@@ -173,6 +173,7 @@ public class UniteRoyaleManager : NetworkBehaviour
                 break;
             case GameState.Ended:
                 UniteRoyaleGameResults gameResults = GenerateGameResults();
+                GameManager.Instance?.FinalizeAndBroadcastRoyaleMatchStatistics(gameResults);
 
                 EndGameRPC(gameResults);
                 break;

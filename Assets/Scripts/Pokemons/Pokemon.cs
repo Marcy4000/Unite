@@ -848,7 +848,22 @@ public partial class Pokemon : NetworkBehaviour
             statusEffects.Add(effect);
             OnStatusListChangedRPC(effect, true);
         }
-        if (effect.IsHindrance() && effect.HasSource) NotifyHeldItemHindrance(effect.SourceId);
+        if (effect.IsHindrance())
+        {
+            Unite.Statistics.MatchStatisticsHooks.RecordHindrance(effect.SourceId, effect.HasSource, this, effect);
+            if (effect.HasSource)
+            {
+                NotifyHeldItemHindrance(effect.SourceId);
+                if (type == PokemonType.Player && !HasRayquazaShield && !HasShieldWithID(HeldItemRules.ScoreShieldId)
+                    && TryGetComponent(out PlayerManager hinderedPlayer) && hinderedPlayer.IsServerScoring
+                    && NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(effect.SourceId, out var sourceObj)
+                    && sourceObj.TryGetComponent(out Pokemon sourcePokemon) && sourcePokemon.Type == PokemonType.Player
+                    && !sourcePokemon.TeamMember.IsOnSameTeam(TeamMember))
+                {
+                    hinderedPlayer.NotifyScoringInterruptedByServer(effect.SourceId);
+                }
+            }
+        }
         if (effect.HasSource && (effect.IsNegativeStatus() || IsAssistSupportStatus(effect)))
             RecordEffectContribution(effect.SourceId, !effect.IsNegativeStatus());
     }
@@ -1181,7 +1196,9 @@ public partial class Pokemon : NetworkBehaviour
             localHp = 0;
         }
 
-        int resolved = Mathf.Max(0, previousHp - localHp) + Mathf.Max(0, localShields.Sum(shield => shield.Amount) - ShieldHp);
+        int healthDamage = Mathf.Max(0, previousHp - localHp);
+        int shieldAbsorbed = Mathf.Max(0, localShields.Sum(shield => shield.Amount) - ShieldHp);
+        int resolved = healthDamage + shieldAbsorbed;
         RecordBushCombat(attacker, resolved);
         if (resolved > 0) RecordHostileContribution(attacker);
         // Snapshot and award before synchronous death callbacks can clear the
@@ -1189,12 +1206,26 @@ public partial class Pokemon : NetworkBehaviour
         KnockoutResult knockout = localHp <= 0 ? ResolveKnockout(attacker) : null;
         if (knockout != null) resolvedKnockout = knockout;
         OnResolvedDamage?.Invoke(damage, resolved);
-        if (knockout != null) PublishKnockout(knockout);
+        if (knockout != null)
+        {
+            PublishKnockout(knockout);
+            Unite.Statistics.MatchStatisticsHooks.RecordKnockout(knockout);
+        }
         currentHp.Value = localHp;
         OnDamageReceived?.Invoke(damage, resolved);
 
         bool scoringProtected = RayquazaBuff.ProtectsScoring(HasRayquazaShield, damage.type)
             || (damage.type != DamageType.True && HasShieldWithID(HeldItemRules.ScoreShieldId));
+        if (resolved > 0)
+        {
+            Unite.Statistics.MatchStatisticsHooks.RecordDamage(attacker, this, damage, resolved, healthDamage, shieldAbsorbed);
+            if (type == PokemonType.Player && attacker.Type == PokemonType.Player && attacker != this
+                && !attacker.TeamMember.IsOnSameTeam(TeamMember) && !scoringProtected
+                && TryGetComponent(out PlayerManager victimPlayer) && victimPlayer.IsServerScoring)
+            {
+                victimPlayer.NotifyScoringInterruptedByServer(attacker.NetworkObjectId);
+            }
+        }
         if (localHp <= 0)
         {
             if (Type == PokemonType.Wild) attacker.GetComponent<MovesController>()?.GrantLegacyItemEnergy(5000);
@@ -1379,6 +1410,7 @@ public partial class Pokemon : NetworkBehaviour
         if (healAmount == 0) return;
         currentHp.Value = oldHp + healAmount;
         if (healer != null) RecordSupport(healer);
+        Unite.Statistics.MatchStatisticsHooks.RecordHealing(healer, this, healAmount);
         ClientHealRpc(healAmount);
         if (type == PokemonType.Player && healer != null && healer.Type == PokemonType.Player
             && (GameManager.Instance == null || GameManager.Instance.GameState == GameState.Playing))
@@ -1457,10 +1489,16 @@ public partial class Pokemon : NetworkBehaviour
                 {
                     shieldTimers[i] += info.Duration;
                     ShieldInfo updated = shields[i];
+                    int previousAmount = updated.Amount;
                     updated.Amount = info.MaxStacks == 0 ? updated.Amount + info.Amount : Mathf.Min(updated.Amount + info.Amount, info.MaxStacks);
+                    int addedAmount = Mathf.Max(0, updated.Amount - previousAmount);
                     if (info.HasSource) { updated.HasSource = true; updated.SourceId = info.SourceId; }
                     shields[i] = updated;
-                    if (info.HasSource) RecordEffectContribution(info.SourceId, true);
+                    if (info.HasSource)
+                    {
+                        RecordEffectContribution(info.SourceId, true);
+                        if (addedAmount > 0) Unite.Statistics.MatchStatisticsHooks.RecordShieldGranted(info.SourceId, this, addedAmount);
+                    }
                     return;
                 }
             }
@@ -1468,7 +1506,11 @@ public partial class Pokemon : NetworkBehaviour
 
         shieldTimers.Add(info.IsTimed ? info.Duration : -1);
         shields.Add(info);
-        if (info.HasSource) RecordEffectContribution(info.SourceId, true);
+        if (info.HasSource)
+        {
+            RecordEffectContribution(info.SourceId, true);
+            Unite.Statistics.MatchStatisticsHooks.RecordShieldGranted(info.SourceId, this, info.Amount);
+        }
     }
 
     [Rpc(SendTo.Server)]
@@ -1622,6 +1664,7 @@ public partial class Pokemon : NetworkBehaviour
         currentExp.Value = localExp;
         storedExp.Value = localStoredExp;
         currentLevel.Value = localLevel;
+        if (type == PokemonType.Player && amount > 0) Unite.Statistics.MatchStatisticsHooks.RecordExperience(this, amount, localLevel + 1);
     }
 
     [Rpc(SendTo.Server)]
@@ -1676,6 +1719,7 @@ public partial class Pokemon : NetworkBehaviour
         PokemonEvolution evolution = baseStats.IsNewEvoLevel(localLevel);
         if (evolution != null)
         {
+            if (IsServer && type == PokemonType.Player && localLevel > 0) Unite.Statistics.MatchStatisticsHooks.RecordEvolution(this);
             EvolveRPC(localLevel);
         }
     }

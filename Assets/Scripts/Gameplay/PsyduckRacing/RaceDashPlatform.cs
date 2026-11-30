@@ -17,6 +17,7 @@ public class RaceDashPlatform : MonoBehaviour
 
             PsyduckRacePassive playerPassive = playerManager.PassiveController.Passive as PsyduckRacePassive;
             playerPassive?.Dash(0.5f);
+            Unite.Statistics.MatchStatisticsHooks.ReportOwnerActionStat(playerManager, Unite.Statistics.StatKey.RaceDashPadsUsed);
         }
     }
 }

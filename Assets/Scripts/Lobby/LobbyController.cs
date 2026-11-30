@@ -69,6 +69,7 @@ public partial class LobbyController : MonoBehaviour
     private GameResults gameResults;
     private RaceGameResults raceGameResults;
     private UniteRoyaleGameResults uniteRoyaleGameResults;
+    private Unite.Statistics.MatchStatisticsReport lastMatchStatisticsReport;
 
     private sealed class OriginalPartyInfo
     {
@@ -112,6 +113,7 @@ public partial class LobbyController : MonoBehaviour
     public GameResults GameResults { get => gameResults; set => gameResults = value; }
     public RaceGameResults RaceGameResults { get => raceGameResults; set => raceGameResults = value; }
     public UniteRoyaleGameResults UniteRoyaleGameResults { get => uniteRoyaleGameResults; set => uniteRoyaleGameResults = value; }
+    public Unite.Statistics.MatchStatisticsReport LastMatchStatisticsReport { get => lastMatchStatisticsReport; set => lastMatchStatisticsReport = value; }
     public bool IsMatchmaking => isSearching;
     public SessionFailureReason LastConnectionFailure { get; private set; }
     public string LastOperationError { get; private set; }
@@ -1134,6 +1136,8 @@ public partial class LobbyController : MonoBehaviour
             gameResults = default;
             raceGameResults = default;
             uniteRoyaleGameResults = default;
+            lastMatchStatisticsReport = default;
+            Unite.Statistics.PlayerStatisticsService.Instance.ClearLastMatchReport();
             LoadingScreen.Instance?.HideMatchLoadingScreen();
             LoadingScreen.Instance?.HideGameBeginScreen();
             await SceneManager.LoadSceneAsync("LobbyScene", LoadSceneMode.Single);

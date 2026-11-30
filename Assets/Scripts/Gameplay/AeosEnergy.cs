@@ -63,7 +63,9 @@ public class AeosEnergy : NetworkBehaviour
 
                 ushort energy = (ushort)(IsBigEnergy ? 5 : 1);
 
+                int gained = Mathf.Min(energy, playerManager.AvailableEnergy());
                 playerManager.GainEnergyRPC(energy);
+                if (gained > 0) Unite.Statistics.MatchStatisticsHooks.RecordEnergyCollected(playerManager, gained);
                 gameObject.GetComponent<NetworkObject>().Despawn(true);
             }
         }

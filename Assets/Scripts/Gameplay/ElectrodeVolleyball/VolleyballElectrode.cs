@@ -43,6 +43,7 @@ public class VolleyballElectrode : NetworkBehaviour
 
         lastHitTeam.Value = player.CurrentTeam;
         lastHitPlayerId.Value = player.NetworkObjectId;
+        Unite.Statistics.MatchStatisticsHooks.RecordServerActionStat(player.NetworkObjectId, Unite.Statistics.StatKey.VolleyballHits);
         // Invertiamo la direzione: Blue team ora colpisce verso Orange (1) e viceversa
         float direction = player.CurrentTeam.Team == Team.Blue ? 1f : -1f;
 
@@ -200,6 +201,8 @@ public class VolleyballElectrode : NetworkBehaviour
         {
             lastHitTeam.Value = firstPlayer.CurrentTeam;
             lastHitPlayerId.Value = firstPlayer.NetworkObjectId;
+            Unite.Statistics.MatchStatisticsHooks.RecordServerActionStat(firstPlayer.NetworkObjectId, Unite.Statistics.StatKey.VolleyballReturns);
+            Unite.Statistics.MatchStatisticsHooks.RecordServerActionStat(firstPlayer.NetworkObjectId, Unite.Statistics.StatKey.VolleyballHits);
         }
 
         // Trova un punto di atterraggio casuale nel lato opposto
