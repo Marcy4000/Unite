@@ -4,6 +4,7 @@ using System.Reflection;
 using NUnit.Framework;
 using Unite.Multiplayer;
 using Unity.Services.Multiplayer;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -156,5 +157,82 @@ public class RematchRespawnTests
         coordinator.GetType().GetMethod("OnPlayerHeal", Private).Invoke(coordinator, new object[] { 300 });
         var stats = Value(Get(coordinator, "playerStats"));
         Assert.That(stats.GetType().GetField("healingDone").GetValue(stats), Is.EqualTo(0));
+    }
+
+    [TestCase(0, false, 10f)]
+    [TestCase(4, false, 12f)]
+    [TestCase(20, false, 20f)]
+    [TestCase(0, true, 5f)]
+    [TestCase(4, true, 7f)]
+    [TestCase(20, true, 15f)]
+    public void ElectrodeVolleyballExpandsDeathTimerBeforeFinalStretchAndRestoresFiveSecondBaselineAfter(
+        int kills, bool finalStretch, float expectedSeconds)
+    {
+        var volleyballMap = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/Maps/ElectrodeVolleyball.asset");
+        Assert.That(volleyballMap, Is.Not.Null);
+
+        var maps = Array.CreateInstance(volleyballMap.GetType(), 1);
+        maps.SetValue(volleyballMap, 0);
+        Set(catalogInstance.GetValue(null), "maps", maps);
+
+        var managerType = GameType("VolleyballManager");
+        var managerInstanceProp = managerType.GetProperty("Instance");
+        var previousManager = managerInstanceProp.GetValue(null);
+        var managerHost = new GameObject("volleyball respawn fixture");
+        managerHost.SetActive(false);
+
+        try
+        {
+            var manager = managerHost.AddComponent(managerType);
+            managerInstanceProp.SetValue(null, manager);
+            Set(manager, "finalStretchTriggered", finalStretch);
+
+            var actual = (float)GameType("RespawnSystem").GetMethod("CalculateRespawnTime")
+                .Invoke(null, new object[] { 14, kills, 0, 180f });
+            Assert.That(actual, Is.EqualTo(expectedSeconds));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(managerHost);
+            managerInstanceProp.SetValue(null, previousManager);
+        }
+    }
+
+    [Test]
+    public void ElectrodeVolleyballFinalStretchSyncedNetworkVariableAlsoRestoresBaseline()
+    {
+        var volleyballMap = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/Maps/ElectrodeVolleyball.asset");
+        Assert.That(volleyballMap, Is.Not.Null);
+
+        var maps = Array.CreateInstance(volleyballMap.GetType(), 1);
+        maps.SetValue(volleyballMap, 0);
+        Set(catalogInstance.GetValue(null), "maps", maps);
+
+        var managerType = GameType("VolleyballManager");
+        var managerInstanceProp = managerType.GetProperty("Instance");
+        var previousManager = managerInstanceProp.GetValue(null);
+        var managerHost = new GameObject("volleyball synced final stretch fixture");
+        managerHost.SetActive(false);
+
+        try
+        {
+            var manager = managerHost.AddComponent(managerType);
+            managerInstanceProp.SetValue(null, manager);
+            Set(manager, "finalStretchTriggered", false);
+            var isFinalStretchField = managerType.GetField("isFinalStretch", Private);
+            isFinalStretchField.SetValue(manager, Activator.CreateInstance(isFinalStretchField.FieldType, new object[] {
+                true,
+                Enum.Parse(GameType("Unity.Netcode.NetworkVariableReadPermission"), "Everyone"),
+                Enum.Parse(GameType("Unity.Netcode.NetworkVariableWritePermission"), "Server") }));
+
+            var actual = (float)GameType("RespawnSystem").GetMethod("CalculateRespawnTime")
+                .Invoke(null, new object[] { 14, 0, 0, 180f });
+            Assert.That(actual, Is.EqualTo(5f));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(managerHost);
+            managerInstanceProp.SetValue(null, previousManager);
+        }
     }
 }

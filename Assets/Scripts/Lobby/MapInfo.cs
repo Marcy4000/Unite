@@ -112,6 +112,8 @@ public AssetReferenceSprite mapResultsBlue;
     public int timeClampMax = 45;
     [Tooltip("Custom thresholds for respawn time based on the remaining match time. Each threshold defines a time range and the respawn time value to use if the remaining time falls within that range.")]
     public RespawnTimeThreshold[] respawnTimeThresholds;
+    [Tooltip("Seconds added to or subtracted from the respawn time once Final Stretch begins.")]
+    public int finalStretchRespawnTimeOffset = 0;
 }
 
 [System.Serializable]

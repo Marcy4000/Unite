@@ -28,12 +28,14 @@ public class VolleyballManager : NetworkBehaviour
 
     private NetworkVariable<VolleyballState> currentState = new NetworkVariable<VolleyballState>();
     private NetworkVariable<float> stateTimer = new NetworkVariable<float>();
+    private NetworkVariable<bool> isFinalStretch = new NetworkVariable<bool>(false);
 
     public Transform[] BlueLandSpots => blueLandSpots;
     public Transform[] OrangeLandSpots => orangeLandSpots;
     public VolleyballLandSpot BlueLandSpot => blueLandSpot;
     public VolleyballLandSpot OrangeLandSpot => orangeLandSpot;
     public VolleyballState CurrentState => currentState.Value;
+    public bool IsFinalStretch => isFinalStretch.Value || finalStretchTriggered;
     public bool CanBotsApproach => openingRound && CurrentState == VolleyballState.RoundStarting;
     public VolleyballElectrode Ball => ball.GetComponent<VolleyballElectrode>();
     public Vector3 DefensiveAnchor(Team team)
@@ -56,9 +58,11 @@ public class VolleyballManager : NetworkBehaviour
     public override void OnNetworkSpawn()
     {
         GameManager.Instance.onGameStateChanged += OnGameStateChanged;
+        finalStretchTriggered = false;
         if (IsServer)
         {
             currentState.Value = VolleyballState.WaitingToStart;
+            isFinalStretch.Value = false;
         }
     }
 
@@ -78,7 +82,14 @@ public class VolleyballManager : NetworkBehaviour
     public override void OnNetworkDespawn()
     {
         if (GameManager.Instance != null) GameManager.Instance.onGameStateChanged -= OnGameStateChanged;
+        finalStretchTriggered = false;
         base.OnNetworkDespawn();
+    }
+
+    public override void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+        base.OnDestroy();
     }
 
     private void TransitionTo(VolleyballState newState, float timer = 0)
@@ -100,6 +111,7 @@ public class VolleyballManager : NetworkBehaviour
                     if (bluePointsToWin == 1 || orangePointsToWin == 1)
                     {
                         finalStretchTriggered = true;
+                        isFinalStretch.Value = true;
                         EnterFinalStretchRPC();
                     }
                 }
@@ -128,6 +140,7 @@ public class VolleyballManager : NetworkBehaviour
     [Rpc(SendTo.ClientsAndHost)]
     private void EnterFinalStretchRPC()
     {
+        finalStretchTriggered = true;
         AudioManager.StopAllMusic();
         AudioManager.PlayMusic(GameManager.Instance.CurrentMap.finalStretchMusic, true);
         AudioManager.PlaySound(DefaultAudioSounds.Final_Stretch_Begin);

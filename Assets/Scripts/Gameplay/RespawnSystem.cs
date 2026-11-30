@@ -5,26 +5,43 @@ public static class RespawnSystem
 {
     public static float CalculateRespawnTime(int level, int killsSinceLastDeath, int pointsSinceLastDeath, float timeRemaining)
     {
-        var currentMap = CharactersList.Instance.GetCurrentLobbyMap();
+        var currentMap = CharactersList.Instance?.GetCurrentLobbyMap();
         if (currentMap == null)
             return 0f;
 
-        int L = GetLevelDuration(level, currentMap);
+        return CalculateRespawnTimeForMap(currentMap, level, killsSinceLastDeath, pointsSinceLastDeath, timeRemaining, IsFinalStretchActive());
+    }
+
+    public static float CalculateRespawnTimeForMap(MapInfo map, int level, int killsSinceLastDeath, int pointsSinceLastDeath, float timeRemaining, bool isFinalStretch)
+    {
+        if (map == null)
+            return 0f;
+
+        int L = GetLevelDuration(level, map);
         float K = Mathf.Clamp(
-            killsSinceLastDeath / currentMap.killsDivisor,
-            currentMap.killsClampMin,
-            currentMap.killsClampMax
+            killsSinceLastDeath / map.killsDivisor,
+            map.killsClampMin,
+            map.killsClampMax
         );
         float P = Mathf.Clamp(
-            pointsSinceLastDeath / currentMap.pointsDivisor,
-            currentMap.pointsClampMin,
-            currentMap.pointsClampMax
+            pointsSinceLastDeath / map.pointsDivisor,
+            map.pointsClampMin,
+            map.pointsClampMax
         );
-        int T = GetTimeBasedDuration(timeRemaining, currentMap);
+        int T = GetTimeBasedDuration(timeRemaining, map);
+        int F = isFinalStretch ? map.finalStretchRespawnTimeOffset : 0;
 
-        int result = Mathf.RoundToInt(L + K + P + T);
+        int result = Mathf.RoundToInt(L + K + P + T + F);
 
-        return Mathf.Clamp(result, currentMap.timeClampMin, currentMap.timeClampMax);
+        return Mathf.Clamp(result, map.timeClampMin, map.timeClampMax);
+    }
+
+    private static bool IsFinalStretchActive()
+    {
+        if (VolleyballManager.Instance != null && VolleyballManager.Instance.IsFinalStretch)
+            return true;
+
+        return GameManager.Instance != null && GameManager.Instance.FinalStretch;
     }
 
     private static int GetLevelDuration(int level, MapInfo map)
