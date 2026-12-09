@@ -233,6 +233,24 @@ public class MainMenuUI : MonoBehaviour
         lobbyUIs[6].SetActive(true);
     }
 
+    public void ShowPlayerProfileMenu()
+    {
+        foreach (var lobbyUI in lobbyUIs)
+        {
+            if (lobbyUI != null) lobbyUI.SetActive(false);
+        }
+
+        foreach (var lobbyScene in lobbyScenes)
+        {
+            if (lobbyScene != null) lobbyScene.SetActive(false);
+        }
+
+        if (lobbyUIs.Length > 7 && lobbyUIs[7] != null)
+        {
+            lobbyUIs[7].SetActive(true);
+        }
+    }
+
     public void UpdatePartyScreenUI()
     {
         partyScreenUI.UpdatePlayers(LobbyController.Instance.Lobby);

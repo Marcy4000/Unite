@@ -15,6 +15,7 @@ public class RacingResultsManager : MonoBehaviour
     [SerializeField] private Button returnMainMenu;
 
     [SerializeField] private Animator cameraAnimator;
+    [SerializeField] private RacingBattleInfoUI racingBattleInfoUI;
 
     private IEnumerator Start()
     {
@@ -50,6 +51,11 @@ public class RacingResultsManager : MonoBehaviour
         {
             RacePlayerResult localPlayerResult = raceGameResults.PlayerResults.First(p => p.PlayerID == LobbyController.Instance.Player.Id);
             placingText.text = $"{localPlayerResult.Position}{GetOrdinalSuffix(localPlayerResult.Position)} Place";
+        }
+
+        if (racingBattleInfoUI != null)
+        {
+            racingBattleInfoUI.Initialize(raceGameResults);
         }
 
         yield return new WaitForSeconds(1.5f);
