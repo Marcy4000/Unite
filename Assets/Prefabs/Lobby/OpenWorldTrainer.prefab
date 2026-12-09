@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 11400003}
   - component: {fileID: 5069169400903538100}
   - component: {fileID: 6723840658787696896}
+  - component: {fileID: 2274952150235178813}
   m_Layer: 0
   m_Name: OpenWorldTrainer
   m_TagString: Player
@@ -65,6 +66,15 @@ MonoBehaviour:
     type: 2}
   femaleTrainerAnimation: {fileID: 7400000, guid: 90960248db95f474fa1d966a4c1a97a0,
     type: 2}
+  optimizeAnimationSampling: 1
+  fullRateDistance: 12
+  reducedRateDistance: 30
+  mediumAnimationRate: 30
+  distantAnimationRate: 15
+  samplingDistanceHysteresis: 2
+  balancedFullRateDistance: 18
+  balancedReducedRateDistance: 50
+  highFullRateDistance: 30
   interaction: 3
   interactionDistance: 1.5
   interactionLabel: View trainer
@@ -255,6 +265,19 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   followerPrefab: {fileID: 6326605821590707987, guid: 21852f963e7960084ad0822707640be3,
     type: 3}
+--- !u!114 &2274952150235178813
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ef343a545c546cc5cbc7448703504ef5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OpenWorldTrainerProfileSync
+  ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &1574989381912481394
 GameObject:
   m_ObjectHideFlags: 0

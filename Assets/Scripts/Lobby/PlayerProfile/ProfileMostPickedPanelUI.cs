@@ -16,7 +16,13 @@ namespace Unite.UI.PlayerProfile
 
         public void Refresh()
         {
-            var data = PlayerStatisticsService.Instance.CareerData;
+            Refresh(PlayerStatisticsService.Instance.CareerData);
+        }
+
+        public void Refresh(CareerStatisticsData data)
+        {
+            data ??= new CareerStatisticsData();
+            data.EnsureInitialized();
             var breakdown = ProfileCharacterLookup.GetFilteredPokemonBreakdown(data, BattleDataFilterKind.All);
 
             bool hasAny = breakdown.Count > 0;

@@ -75,8 +75,8 @@ SessionOptions)` autojoin infrastructure, with a three-second search and
 a public 16-player city through Relay. Session type is `UniteSocial`, and indexed
 version/style properties explicitly separate cities from match discovery.
 Session type alone is only a client-side SDK key, not a discovery filter.
-The social protocol suffix is `open-world-v5`, isolating the current avatar and
-Pokémon companion replication from older city sessions.
+The social protocol suffix is `open-world-v7`, isolating the current avatar,
+Pokémon companion, and on-demand trainer profile sync from older city sessions.
 
 The city temporarily replaces NGO's connection approval and disables the default
 match player prefab. It restores both settings before a match/party connection
@@ -443,11 +443,14 @@ theme uses the existing lobby-stage MP3 and the standard music volume track.
 
 Remote trainers use the same nearest-target selection and world-space interaction
 prompt as NPCs (E, controller A, or the prompt button within 2.5 units). The local
-trainer is excluded. The city HUD contains an authored trainer profile panel displaying the selected trainer's synchronized name, outfit,
-and card customization. Private chat opens the existing city conversation by
-player ID. The match-history area currently reads "Match history is coming soon!".
-The profile blocks world movement, closes with Close/Escape/controller B, and
-closes automatically if the selected trainer despawns or the local trainer leaves.
+trainer is excluded. The city HUD contains an authored trainer interaction panel displaying the selected trainer's synchronized name, outfit,
+and card customization, with **Private chat** (opening the existing city conversation by
+player ID) and **View Profile** (requesting the trainer's rank, career stats, recent match
+history, and most-picked Pokémon on demand via `OpenWorldTrainerProfileSync` and opening the
+reusable `PlayerProfileMenu` prefab in read-only mode, including clickable match detail views).
+Both the interaction panel and profile menu block world movement, close step-by-step with
+Close/Back/Escape/controller B, and close automatically if the selected trainer despawns or
+the local trainer leaves.
 
 ### NPC animation sampling
 

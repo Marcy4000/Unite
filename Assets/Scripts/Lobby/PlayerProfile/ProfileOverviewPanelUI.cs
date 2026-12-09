@@ -54,37 +54,45 @@ namespace Unite.UI.PlayerProfile
 
         public void Refresh()
         {
-            RefreshTrainerIdentity();
-            RefreshRankDisplay();
-            RefreshCareerStats();
+            Refresh(PlayerProfileViewData.ForLocalPlayer(onEditCardRequested != null));
         }
 
-        private void RefreshTrainerIdentity()
+        public void Refresh(PlayerProfileViewData data)
         {
-            string displayName = "Trainer";
+            data ??= PlayerProfileViewData.ForLocalPlayer(onEditCardRequested != null);
+
+            if (editCardButton != null)
+            {
+                editCardButton.gameObject.SetActive(data.AllowEditCard && onEditCardRequested != null);
+            }
+
+            RefreshTrainerIdentity(data);
+            RefreshRankDisplay(data);
+            RefreshCareerStats(data.CareerData);
+        }
+
+        private void RefreshTrainerIdentity(PlayerProfileViewData data)
+        {
+            string displayName = data.PlayerName;
             string subtitle = string.Empty;
 
-            var lobby = LobbyController.Instance;
-            var player = lobby != null ? lobby.Player : null;
-
-            if (player != null && player.Data != null)
+            if (trainerCard != null && !string.IsNullOrEmpty(data.ClothingSerialized))
             {
-                if (player.Data.TryGetValue("PlayerName", out var nameProp) && !string.IsNullOrWhiteSpace(nameProp.Value))
+                try
                 {
-                    displayName = nameProp.Value;
+                    trainerCard.Initialize(PlayerClothesInfo.Deserialize(data.ClothingSerialized));
                 }
+                catch (Exception ex)
+                {
+                    Debug.LogWarning($"[PlayerProfile] Failed to apply trainer clothing: {ex.Message}", this);
+                }
+            }
 
-                if (trainerCard != null &&
-                    player.Data.TryGetValue("ClothingInfo", out var clothProp) &&
-                    !string.IsNullOrEmpty(clothProp.Value))
-                {
-                    trainerCard.Initialize(PlayerClothesInfo.Deserialize(clothProp.Value));
-                }
-
-                if (!string.IsNullOrEmpty(player.Id))
-                {
-                    subtitle = player.Id.Length > 8 ? player.Id.Substring(0, 8).ToUpperInvariant() : player.Id.ToUpperInvariant();
-                }
+            if (!string.IsNullOrEmpty(data.PlayerId))
+            {
+                subtitle = data.PlayerId.Length > 8
+                    ? data.PlayerId.Substring(0, 8).ToUpperInvariant()
+                    : data.PlayerId.ToUpperInvariant();
             }
 
             if (playerNameText != null)
@@ -99,12 +107,11 @@ namespace Unite.UI.PlayerProfile
             }
         }
 
-        private void RefreshRankDisplay()
+        private void RefreshRankDisplay(PlayerProfileViewData data)
         {
-            var ranked = RankedManager.Instance;
             var config = RankedSystemConfig.Instance;
 
-            if (ranked == null || config == null)
+            if (!data.HasRankData || config == null || config.GetTotalRanks() <= 0)
             {
                 if (rankTitleText != null) rankTitleText.text = "Unranked";
                 if (rankDetailText != null) rankDetailText.text = "0W - 0L";
@@ -113,8 +120,9 @@ namespace Unite.UI.PlayerProfile
                 return;
             }
 
-            var rankData = ranked.GetPlayerRankData();
-            var rankInfo = config.GetRankConfig(rankData.currentRankIndex);
+            var rankData = data.RankData;
+            int clampedIndex = Mathf.Clamp(rankData.currentRankIndex, 0, config.GetTotalRanks() - 1);
+            var rankInfo = config.GetRankConfig(clampedIndex);
 
             if (rankTitleText != null)
             {
@@ -145,11 +153,9 @@ namespace Unite.UI.PlayerProfile
             }
         }
 
-        private void RefreshCareerStats()
+        private void RefreshCareerStats(CareerStatisticsData career)
         {
-            var statsService = PlayerStatisticsService.Instance;
-            var career = statsService.CareerData;
-            var overall = statsService.Query(StatQueryFilter.All);
+            var overall = career != null ? career.Query(StatQueryFilter.All) : new StatBucket();
 
             if (totalBattlesValueText != null)
                 totalBattlesValueText.text = ProfileCharacterLookup.FormatCount(overall.matchesPlayed);

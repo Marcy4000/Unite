@@ -1,3 +1,4 @@
+using System;
 using JSAM;
 using Unite.Statistics;
 using UnityEngine;
@@ -31,10 +32,18 @@ namespace Unite.UI.PlayerProfile
         private int currentTabIndex = TabProfile;
         private bool wired;
         private bool suppressTabSound;
+        private bool suppressOnEnableInit;
+        private bool subscribedToLocalStats;
+        private PlayerProfileViewData activeData;
+        private Action onBackOverride;
 
         public ProfileOverviewPanelUI OverviewPanel => overviewPanel;
         public ProfileBattleDataPanelUI BattleDataPanel => battleDataPanel;
         public ProfileMostPickedPanelUI MostPickedPanel => mostPickedPanel;
+        public bool IsViewingRemotePlayer => activeData != null && !activeData.IsLocalPlayer;
+        public bool HasOpenMatchDetailOverlay =>
+            (matchBattleInfoUI != null && matchBattleInfoUI.gameObject.activeSelf) ||
+            (matchRacingInfoUI != null && matchRacingInfoUI.gameObject.activeSelf);
 
         private void Awake()
         {
@@ -44,15 +53,36 @@ namespace Unite.UI.PlayerProfile
         private void OnEnable()
         {
             EnsureWired();
+            if (suppressOnEnableInit) return;
+
+            activeData = PlayerProfileViewData.ForLocalPlayer(mainMenuUI != null);
+            onBackOverride = null;
             CloseMatchDetailOverlays();
-            PlayerStatisticsService.Instance.OnCareerStatsUpdated += HandleCareerStatsUpdated;
+            if (battleDataPanel != null) battleDataPanel.ResetFilter();
+            UpdateLocalStatsSubscription(true);
             SelectTab(TabProfile, playSound: false);
         }
 
         private void OnDisable()
         {
             CloseMatchDetailOverlays();
-            PlayerStatisticsService.Instance.OnCareerStatsUpdated -= HandleCareerStatsUpdated;
+            UpdateLocalStatsSubscription(false);
+            activeData = null;
+            onBackOverride = null;
+        }
+
+        private void UpdateLocalStatsSubscription(bool subscribe)
+        {
+            if (subscribe == subscribedToLocalStats) return;
+            subscribedToLocalStats = subscribe;
+            if (subscribe)
+            {
+                PlayerStatisticsService.Instance.OnCareerStatsUpdated += HandleCareerStatsUpdated;
+            }
+            else
+            {
+                PlayerStatisticsService.Instance.OnCareerStatsUpdated -= HandleCareerStatsUpdated;
+            }
         }
 
         private void EnsureWired()
@@ -105,7 +135,29 @@ namespace Unite.UI.PlayerProfile
 
         public void Open(int initialTabIndex = TabProfile)
         {
+            Open(PlayerProfileViewData.ForLocalPlayer(mainMenuUI != null), null, initialTabIndex);
+        }
+
+        public void Open(PlayerProfileViewData profileData, Action onBack = null, int initialTabIndex = TabProfile)
+        {
             EnsureWired();
+            activeData = profileData ?? PlayerProfileViewData.ForLocalPlayer(mainMenuUI != null);
+            onBackOverride = onBack;
+
+            if (battleDataPanel != null)
+            {
+                battleDataPanel.ResetFilter();
+            }
+
+            if (!gameObject.activeSelf)
+            {
+                suppressOnEnableInit = true;
+                gameObject.SetActive(true);
+                suppressOnEnableInit = false;
+            }
+
+            CloseMatchDetailOverlays();
+            UpdateLocalStatsSubscription(activeData.IsLocalPlayer);
             SelectTab(initialTabIndex, playSound: false);
         }
 
@@ -157,31 +209,37 @@ namespace Unite.UI.PlayerProfile
                 }
             }
 
+            var data = activeData ?? PlayerProfileViewData.ForLocalPlayer(mainMenuUI != null);
+
             if (overviewPanel != null)
             {
                 bool active = tabIndex == TabProfile;
                 overviewPanel.gameObject.SetActive(active);
-                if (active) overviewPanel.Refresh();
+                if (active) overviewPanel.Refresh(data);
             }
 
             if (battleDataPanel != null)
             {
                 bool active = tabIndex == TabBattleData;
                 battleDataPanel.gameObject.SetActive(active);
-                if (active) battleDataPanel.Refresh();
+                if (active) battleDataPanel.Refresh(data.CareerData, resetFilter: false);
             }
 
             if (mostPickedPanel != null)
             {
                 bool active = tabIndex == TabMostPicked;
                 mostPickedPanel.gameObject.SetActive(active);
-                if (active) mostPickedPanel.Refresh();
+                if (active) mostPickedPanel.Refresh(data.CareerData);
             }
         }
 
         private void HandleCareerStatsUpdated(CareerStatisticsData _)
         {
             if (!isActiveAndEnabled) return;
+            if (activeData != null && !activeData.IsLocalPlayer) return;
+
+            bool allowEdit = activeData != null ? activeData.AllowEditCard : mainMenuUI != null;
+            activeData = PlayerProfileViewData.ForLocalPlayer(allowEdit);
             ApplyTabState(currentTabIndex, playSound: false);
         }
 
@@ -190,6 +248,13 @@ namespace Unite.UI.PlayerProfile
             if (AudioManager.Instance != null)
             {
                 AudioManager.PlaySound(DefaultAudioSounds.Game_ui_cancel_01);
+            }
+
+            if (onBackOverride != null)
+            {
+                var callback = onBackOverride;
+                callback.Invoke();
+                return;
             }
 
             if (mainMenuUI != null)

@@ -32,13 +32,33 @@ public static class OpenWorldTrainerMenuAuthoring
             var cardRect = (RectTransform)card.transform;
             Place(cardRect, new Vector2(-200f, -10f), new Vector2(300f, 456f));
             var privateChat = MakeButton(template, rect, "Private chat", new Vector2(170f, 65f), new Vector2(280f, 55f));
-            Label(template, rect, "Match history is coming soon!", new Vector2(170f, -65f), new Vector2(330f, 100f), 25f);
+            var viewProfile = MakeButton(template, rect, "View Profile", new Vector2(170f, -15f), new Vector2(280f, 55f));
+            var profileStatus = Label(template, rect, string.Empty, new Vector2(170f, -95f), new Vector2(330f, 60f), 22f);
+            profileStatus.gameObject.name = "ProfileStatus";
+            profileStatus.gameObject.SetActive(false);
             panel.SetActive(false);
+
+            var profileMenuPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/PlayerProfile/PlayerProfileMenu.prefab");
+            var existingProfileMenu = root.transform.Find("PlayerProfileMenu");
+            if (existingProfileMenu != null) Object.DestroyImmediate(existingProfileMenu.gameObject);
+            Unite.UI.PlayerProfile.PlayerProfileMenuUI profileMenuUi = null;
+            if (profileMenuPrefab != null)
+            {
+                var inst = (GameObject)PrefabUtility.InstantiatePrefab(profileMenuPrefab, root.transform);
+                inst.name = "PlayerProfileMenu";
+                inst.SetActive(false);
+                var pmCanvas = inst.GetComponent<Canvas>();
+                if (pmCanvas != null) pmCanvas.sortingOrder = 5;
+                profileMenuUi = inst.GetComponent<Unite.UI.PlayerProfile.PlayerProfileMenuUI>();
+            }
 
             data.FindProperty("panel").objectReferenceValue = panel;
             data.FindProperty("playerName").objectReferenceValue = playerName;
             data.FindProperty("card").objectReferenceValue = card;
             data.FindProperty("privateChat").objectReferenceValue = privateChat;
+            data.FindProperty("viewProfileButton").objectReferenceValue = viewProfile;
+            data.FindProperty("profileStatusText").objectReferenceValue = profileStatus;
+            data.FindProperty("playerProfileMenu").objectReferenceValue = profileMenuUi;
             data.FindProperty("closeButton").objectReferenceValue = close;
             data.FindProperty("chat").objectReferenceValue = root.GetComponent<ChatManager>();
             data.ApplyModifiedPropertiesWithoutUndo();

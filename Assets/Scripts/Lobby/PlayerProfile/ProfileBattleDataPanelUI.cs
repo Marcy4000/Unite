@@ -49,6 +49,7 @@ namespace Unite.UI.PlayerProfile
 
         private readonly List<ProfileMatchHistoryItemUI> spawnedRows = new List<ProfileMatchHistoryItemUI>();
         private BattleDataFilterKind activeFilter = BattleDataFilterKind.All;
+        private CareerStatisticsData currentData;
         private ProfileMatchHistoryItemUI selectedRow;
         private bool wired;
 
@@ -100,14 +101,30 @@ namespace Unite.UI.PlayerProfile
 
         public void Refresh()
         {
+            Refresh(PlayerStatisticsService.Instance.CareerData, resetFilter: false);
+        }
+
+        public void Refresh(CareerStatisticsData data, bool resetFilter = false)
+        {
             EnsureWired();
             CloseFilterPopup();
-            UpdateFilterVisuals();
+            if (resetFilter)
+            {
+                activeFilter = BattleDataFilterKind.All;
+            }
 
-            var data = PlayerStatisticsService.Instance.CareerData;
-            RefreshSummary(data);
-            RefreshTopThreePokemon(data);
-            RefreshMatchHistory(data);
+            currentData = data ?? new CareerStatisticsData();
+            currentData.EnsureInitialized();
+
+            UpdateFilterVisuals();
+            RefreshSummary(currentData);
+            RefreshTopThreePokemon(currentData);
+            RefreshMatchHistory(currentData);
+        }
+
+        public void ResetFilter()
+        {
+            activeFilter = BattleDataFilterKind.All;
         }
 
         public void SelectFilter(BattleDataFilterKind filter)
@@ -117,7 +134,7 @@ namespace Unite.UI.PlayerProfile
             {
                 AudioManager.PlaySound(DefaultAudioSounds.Play_Home_UI_Commom_02);
             }
-            Refresh();
+            Refresh(currentData ?? PlayerStatisticsService.Instance.CareerData, resetFilter: false);
         }
 
         private void ToggleFilterPopup()
