@@ -10,6 +10,7 @@ using Unity.Netcode.Transports.UTP;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 #if UNITY_EDITOR
@@ -756,6 +757,116 @@ public class OpenWorldTrainerNetworkTests
         var pose = new object[] { "stable-trainer", Vector3.zero, 0f };
         Assert.That(avatarType.GetMethod("TryGetLocalPose").Invoke(null, pose), Is.True);
         Assert.That(Vector3.Distance((Vector3)pose[1], new Vector3(5f, 0.3f, 6f)), Is.LessThan(0.05f));
+        LogAssert.NoUnexpectedReceived();
+    }
+}
+
+public class OpenWorldSceneSynchronizationPlayModeTests
+{
+    private readonly List<GameObject> objects = new List<GameObject>();
+    private NetworkManager host;
+    private NetworkManager client;
+    private Scene additiveMap;
+
+    private static Type GameType(string name) => AppDomain.CurrentDomain.GetAssemblies()
+        .Select(assembly => assembly.GetType(name)).First(type => type != null);
+
+    private GameObject Node(string name)
+    {
+        var node = new GameObject(name);
+        objects.Add(node);
+        return node;
+    }
+
+    private NetworkManager CreateManager(string name, ushort port)
+    {
+        var node = Node(name);
+        var manager = node.AddComponent<NetworkManager>();
+        var transport = node.AddComponent<UnityTransport>();
+        transport.SetConnectionData("127.0.0.1", port, "127.0.0.1");
+        manager.NetworkConfig = new NetworkConfig
+        {
+            NetworkTransport = transport,
+            EnableSceneManagement = true,
+            ConnectionApproval = true
+        };
+        return manager;
+    }
+
+    private static IEnumerator Until(Func<bool> condition)
+    {
+        float deadline = Time.realtimeSinceStartup + 8f;
+        while (!condition() && Time.realtimeSinceStartup < deadline) yield return null;
+        Assert.That(condition(), Is.True, "Timed out waiting for open world client synchronization.");
+    }
+
+    [UnityTearDown]
+    public IEnumerator Cleanup()
+    {
+        if (client != null) client.Shutdown();
+        if (host != null) host.Shutdown();
+        yield return null;
+        foreach (var node in objects) if (node != null) Object.Destroy(node);
+        objects.Clear();
+        if (additiveMap.IsValid() && additiveMap.isLoaded)
+        {
+            var unload = SceneManager.UnloadSceneAsync(additiveMap);
+            while (unload != null && !unload.isDone) yield return null;
+        }
+        yield return null;
+    }
+
+    [UnityTest]
+    public IEnumerator PendingClientApprovesAndSynchronizesWithAdditiveNonBuildSceneLoaded()
+    {
+        if (NetworkManager.Singleton != null) Assert.Ignore("An external network session is active.");
+
+        additiveMap = SceneManager.CreateScene("ChineseLobbyMap");
+        Assert.That(additiveMap.buildIndex, Is.EqualTo(-1));
+
+        host = CreateManager("City sync host", 0);
+        var controllerType = GameType("OpenWorldLobbyController");
+        var controller = Node("City sync controller").AddComponent(controllerType);
+        controllerType.GetField("network", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(controller, host);
+        var playerType = GameType("Unite.Multiplayer.GameSessionPlayer");
+        var hostPlayer = Activator.CreateInstance(playerType, "host-trainer", false);
+        controllerType.GetField("localPlayer", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(controller, hostPlayer);
+        var onServerStarted = controllerType.GetMethod("OnServerStarted", BindingFlags.Instance | BindingFlags.NonPublic);
+        host.OnServerStarted += () => onServerStarted.Invoke(controller, null);
+
+        NetworkManager.ConnectionApprovalResponse pendingClientResponse = null;
+        host.ConnectionApprovalCallback = (request, response) =>
+        {
+            response.CreatePlayerObject = false;
+            if (request.ClientNetworkId == NetworkManager.ServerClientId)
+            {
+                response.Approved = true;
+                response.Pending = false;
+                return;
+            }
+            response.Pending = true;
+            pendingClientResponse = response;
+        };
+
+        Assert.That(host.StartHost(), Is.True);
+        Assert.That(host.SceneManager.VerifySceneBeforeLoading, Is.Not.Null);
+        int lobbyBuildIndex = SceneUtility.GetBuildIndexByScenePath("Assets/Scenes/ChineseLobby.unity");
+        Assert.That(lobbyBuildIndex, Is.GreaterThanOrEqualTo(0));
+        Assert.That(host.SceneManager.VerifySceneBeforeLoading(lobbyBuildIndex, "ChineseLobby", LoadSceneMode.Single), Is.True);
+        Assert.That(host.SceneManager.VerifySceneBeforeLoading(additiveMap.buildIndex, additiveMap.name, LoadSceneMode.Additive), Is.False);
+        ushort port = host.GetComponent<UnityTransport>().GetLocalEndpoint().Port;
+        client = CreateManager("City sync client", port);
+        Assert.That(client.StartClient(), Is.True);
+
+        yield return Until(() => pendingClientResponse != null);
+        pendingClientResponse.Approved = true;
+        pendingClientResponse.Pending = false;
+
+        yield return Until(() => client.IsConnectedClient && host.ConnectedClients.ContainsKey(client.LocalClientId));
+        yield return null;
+        yield return null;
+
+        Assert.That(additiveMap.isLoaded, Is.True);
         LogAssert.NoUnexpectedReceived();
     }
 }

@@ -8,6 +8,7 @@ using Unite.Multiplayer;
 using Unity.Netcode;
 using Unity.Services.Multiplayer;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public sealed class OpenWorldLobbyController : MonoBehaviour, IMigrationDataHandler
 {
@@ -244,6 +245,7 @@ public sealed class OpenWorldLobbyController : MonoBehaviour, IMigrationDataHand
     private void OnServerStarted()
     {
         if (view == null) view = FindFirstObjectByType<OpenWorldLobbyView>();
+        ConfigureSceneSynchronization();
         absentMembers.Clear();
         avatars.Clear();
         connections.Clear();
@@ -251,6 +253,25 @@ public sealed class OpenWorldLobbyController : MonoBehaviour, IMigrationDataHand
         pendingApprovals.Clear();
         connections[network.LocalClientId] = localPlayer.Id;
     }
+
+    private void ConfigureSceneSynchronization()
+    {
+        var sceneManager = network?.SceneManager;
+        if (sceneManager == null) return;
+        sceneManager.VerifySceneBeforeLoading = ShouldSynchronizeScene;
+        sceneManager.DisableValidationWarnings(true);
+    }
+
+    private void ClearSceneSynchronization()
+    {
+        var sceneManager = network?.SceneManager;
+        if (sceneManager == null || sceneManager.VerifySceneBeforeLoading != ShouldSynchronizeScene) return;
+        sceneManager.VerifySceneBeforeLoading = null;
+        sceneManager.DisableValidationWarnings(false);
+    }
+
+    private static bool ShouldSynchronizeScene(int sceneIndex, string sceneName, LoadSceneMode loadSceneMode) =>
+        sceneIndex >= 0;
 
     private void OnDisconnected(ulong clientId)
     {
@@ -565,6 +586,7 @@ public sealed class OpenWorldLobbyController : MonoBehaviour, IMigrationDataHand
         {
             if (network.IsListening || network.ShutdownInProgress)
                 throw new InvalidOperationException("The city network is still shutting down.");
+            ClearSceneSynchronization();
             network.ConnectionApprovalCallback = originalApprovalCallback;
             network.OnServerStarted -= OnServerStarted;
             network.OnClientDisconnectCallback -= OnDisconnected;
@@ -599,6 +621,7 @@ public sealed class OpenWorldLobbyController : MonoBehaviour, IMigrationDataHand
         OpenWorldTrainerAvatar.LocalPoseSaved -= OnLocalPoseSaved;
         OpenWorldTrainerAvatar.LocalAvatarChanged -= OnLocalAvatarChanged;
         if (network == null || !configured) return;
+        ClearSceneSynchronization();
         network.ConnectionApprovalCallback = originalApprovalCallback;
         network.OnServerStarted -= OnServerStarted;
         network.OnClientDisconnectCallback -= OnDisconnected;

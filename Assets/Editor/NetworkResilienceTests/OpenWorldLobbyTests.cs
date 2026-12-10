@@ -7,6 +7,7 @@ using NUnit.Framework;
 using Unite.Multiplayer;
 using Unity.Services.Multiplayer;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEditor;
 
 public class OpenWorldLobbyTests
@@ -260,6 +261,19 @@ public class OpenWorldLobbyTests
         GameType("OpenWorldLobbyController").GetMethod("FilterConnectedChatPlayers",
             BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, new object[] { lobby });
         Assert.That(lobby.Players.Select(player => player.Id), Is.EqualTo(new[] { "local", "remote" }));
+    }
+
+    [TestCase(0, "BootScene", LoadSceneMode.Single, true)]
+    [TestCase(16, "ChineseLobby", LoadSceneMode.Single, true)]
+    [TestCase(-1, "ChineseLobbyMap", LoadSceneMode.Additive, false)]
+    [TestCase(-1, "RuntimeScene", LoadSceneMode.Single, false)]
+    public void SceneSynchronizationExcludesScenesOutsideBuildSettings(int sceneIndex, string sceneName,
+        LoadSceneMode mode, bool expected)
+    {
+        var method = GameType("OpenWorldLobbyController").GetMethod("ShouldSynchronizeScene",
+            BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.That(method, Is.Not.Null);
+        Assert.That(method.Invoke(null, new object[] { sceneIndex, sceneName, mode }), Is.EqualTo(expected));
     }
 
     [Test]
