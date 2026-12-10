@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using Unite.UI.ControllerNavigation;
 
 [System.Serializable]
 public class Dialogue
@@ -78,7 +79,25 @@ public class DialogueSystem : MonoBehaviour
         nextButton.onClick.AddListener(NextDialogue);
         previousButton.onClick.AddListener(PreviousDialogue);
         UpdateButtonInteractivity();
+        ConfigureControllerScope();
         HideDialoguePanel();
+    }
+
+    private void ConfigureControllerScope()
+    {
+        if (dialoguePanel == null || dialoguePanel.GetComponent<ControllerMenuScope>() != null) return;
+        var scope = dialoguePanel.AddComponent<ControllerMenuScope>();
+        scope.Configure(
+            name: "Dialogue",
+            scopePriority: 120,
+            defaultFocus: nextButton,
+            cancelLabel: "Close",
+            showCancel: true,
+            handleCancel: false,
+            rememberSelection: false,
+            confine: false);
+        scope.SetRuntimeAction(ControllerPromptButton.LeftBumper, "Prev", () => {}, () => previousButton != null && previousButton.interactable, promptOrder: 60, playConfirmSound: false);
+        scope.SetRuntimeAction(ControllerPromptButton.RightBumper, "Next", () => {}, () => nextButton != null && nextButton.interactable, promptOrder: 61, playConfirmSound: false);
     }
 
     private void Update()
@@ -93,10 +112,10 @@ public class DialogueSystem : MonoBehaviour
         var keyboard = Keyboard.current;
         var gamepad = Gamepad.current;
         bool cancel = (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) ||
-            (gamepad != null && gamepad.buttonEast.wasPressedThisFrame);
+            ControllerInputResolver.WasButtonPressedThisFrame(ControllerPromptButton.Cancel, respectConsumed: false);
         bool submit = (keyboard != null && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame ||
             keyboard.spaceKey.wasPressedThisFrame || keyboard.eKey.wasPressedThisFrame)) ||
-            (gamepad != null && gamepad.buttonSouth.wasPressedThisFrame);
+            ControllerInputResolver.WasButtonPressedThisFrame(ControllerPromptButton.Confirm, respectConsumed: false);
         bool next = (keyboard != null && (keyboard.rightArrowKey.wasPressedThisFrame || keyboard.downArrowKey.wasPressedThisFrame)) ||
             (gamepad != null && (gamepad.dpad.right.wasPressedThisFrame || gamepad.dpad.down.wasPressedThisFrame || gamepad.rightShoulder.wasPressedThisFrame));
         bool previous = (keyboard != null && (keyboard.leftArrowKey.wasPressedThisFrame || keyboard.upArrowKey.wasPressedThisFrame)) ||

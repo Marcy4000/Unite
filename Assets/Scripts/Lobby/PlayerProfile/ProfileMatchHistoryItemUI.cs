@@ -2,12 +2,14 @@ using System;
 using System.Globalization;
 using TMPro;
 using Unite.Statistics;
+using Unite.UI.ControllerNavigation;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Unite.UI.PlayerProfile
 {
-    public class ProfileMatchHistoryItemUI : MonoBehaviour
+    public class ProfileMatchHistoryItemUI : MonoBehaviour, ISelectHandler, IDeselectHandler
     {
         private static readonly Color SelectedRowColor = new Color(0.57f, 0.38f, 1f, 1f);
         private static readonly Color NormalRowColor = new Color(0.89f, 0.92f, 0.97f, 0.55f);
@@ -42,15 +44,37 @@ namespace Unite.UI.PlayerProfile
 
         private MatchHistoryEntry entry;
         private Action<ProfileMatchHistoryItemUI> onClicked;
+        private Action<ProfileMatchHistoryItemUI> onFocused;
         private bool isAlternateRow;
 
         public MatchHistoryEntry Entry => entry;
+        public Button Button => button;
 
-        public void Bind(MatchHistoryEntry historyEntry, bool alternateRow, Action<ProfileMatchHistoryItemUI> clickHandler)
+        private void Awake()
+        {
+            if (selectionBorder != null) selectionBorder.SetActive(false);
+            if (selectionArrow != null) selectionArrow.SetActive(false);
+
+            var host = button != null ? button.gameObject : gameObject;
+            var focusTarget = host.GetComponent<ControllerFocusTarget>();
+            if (focusTarget == null)
+            {
+                focusTarget = host.AddComponent<ControllerFocusTarget>();
+                focusTarget.ConfigureVisual(ControllerFocusFrameStyle.RoundedRect, new Vector4(3f, 3f, 3f, 3f), true, ControllerArrowSide.Left);
+                focusTarget.SetConfirmPrompt("Details");
+            }
+        }
+
+        public void Bind(
+            MatchHistoryEntry historyEntry,
+            bool alternateRow,
+            Action<ProfileMatchHistoryItemUI> clickHandler,
+            Action<ProfileMatchHistoryItemUI> focusHandler = null)
         {
             entry = historyEntry;
             isAlternateRow = alternateRow;
             onClicked = clickHandler;
+            onFocused = focusHandler;
 
             if (button != null)
             {
@@ -93,6 +117,15 @@ namespace Unite.UI.PlayerProfile
             SetSelected(false);
         }
 
+        public void OnSelect(BaseEventData eventData)
+        {
+            onFocused?.Invoke(this);
+        }
+
+        public void OnDeselect(BaseEventData eventData)
+        {
+        }
+
         public void SetSelected(bool selected)
         {
             if (rowBackground != null)
@@ -102,14 +135,15 @@ namespace Unite.UI.PlayerProfile
                     : (isAlternateRow ? AlternateRowColor : NormalRowColor);
             }
 
-            if (selectionBorder != null)
+            // Shared ControllerFocusOverlay renders the scalable NS frame + DOTween arrow.
+            if (selectionBorder != null && selectionBorder.activeSelf)
             {
-                selectionBorder.SetActive(selected);
+                selectionBorder.SetActive(false);
             }
 
-            if (selectionArrow != null)
+            if (selectionArrow != null && selectionArrow.activeSelf)
             {
-                selectionArrow.SetActive(selected);
+                selectionArrow.SetActive(false);
             }
 
             Color statColor = selected ? Color.white : NormalStatTextColor;

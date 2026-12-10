@@ -1,4 +1,5 @@
 using TMPro;
+using Unite.UI.ControllerNavigation;
 using UnityEngine;
 using UnityEngine.UI;
 using System.Collections;
@@ -23,6 +24,21 @@ public class HeldItemsWarning : MonoBehaviour
             HideWarning();
         };
 
+        var scope = GetComponent<ControllerMenuScope>();
+        if (scope == null)
+        {
+            scope = gameObject.AddComponent<ControllerMenuScope>();
+            scope.Configure(
+                name: "HeldItemsWarning",
+                scopePriority: 40,
+                defaultFocus: confirmButton,
+                cancelButton: cancelButton,
+                cancelLabel: "Cancel",
+                rememberSelection: false,
+                confine: true);
+        }
+        scope.RegisterControllerOnlySelectable(cancelButton);
+
         HideWarning();
     }
 
@@ -45,6 +61,7 @@ public class HeldItemsWarning : MonoBehaviour
         }
         confirmButtonText.text = "Confirm";
         confirmButton.interactable = true;
+        ControllerNavigationManager.Instance?.RequestFocusRefresh();
     }
 
     public void HideWarning()

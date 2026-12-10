@@ -1,11 +1,14 @@
 using System.Collections;
 using System.Collections.Generic;
 using UI.ThreeDimensional;
+using Unite.UI.ControllerNavigation;
+using Unite.UI.LobbyNavigation;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.UI;
 
-public class PokemonListMenu : MonoBehaviour
+public class PokemonListMenu : MonoBehaviour, ILobbyFocusProvider, IControllerActionProvider
 {
     [SerializeField] private PokemonListIcons pokemonListIcons;
     [SerializeField] private PkmnListSideInfo pkmnListSideInfo;
@@ -19,6 +22,47 @@ public class PokemonListMenu : MonoBehaviour
     [SerializeField] private UnityEngine.UI.Button favouriteButton;
     private int selectedIndex = -1;
     private GameObject modelInstance;
+
+    public Transform ActiveFocusRoot =>
+        progressionMenu != null && progressionMenu.gameObject.activeInHierarchy
+            ? progressionMenu.ActiveFocusRoot
+            : transform;
+
+    public Selectable GetDefaultSelectable()
+    {
+        if (progressionMenu != null && progressionMenu.gameObject.activeInHierarchy)
+        {
+            return progressionMenu.GetDefaultSelectable();
+        }
+
+        if (pokemonListIcons != null)
+        {
+            var iconSelectables = pokemonListIcons.GetComponentsInChildren<Selectable>(false);
+            for (int i = 0; i < iconSelectables.Length; i++)
+            {
+                var candidate = iconSelectables[i];
+                if (candidate == null || candidate is Scrollbar) continue;
+                if (candidate.gameObject.activeInHierarchy && candidate.IsInteractable() &&
+                    candidate.navigation.mode != Navigation.Mode.None)
+                {
+                    return candidate;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private void Awake()
+    {
+        var parentScope = GetComponentInParent<ControllerMenuScope>();
+        if (parentScope != null)
+        {
+            parentScope.RegisterControllerOnlySelectable(favouriteButton);
+            parentScope.RegisterControllerOnlySelectable(transform.Find("PokemonInfoButton")?.GetComponent<Selectable>());
+            parentScope.RegisterControllerOnlySelectable(transform.Find("BackButton")?.GetComponent<Selectable>());
+        }
+    }
 
     private void SetFavourite()
     {
@@ -77,7 +121,7 @@ public class PokemonListMenu : MonoBehaviour
 
         LoadingScreen.Instance.ShowGenericLoadingScreen();
 
-        // Load all Pokémon base assets asynchronously
+        // Load all Pokemon base assets asynchronously
         foreach (var pokemonInfo in CharactersList.Instance.Characters)
         {
             AsyncOperationHandle<PokemonBase> handle = Addressables.LoadAssetAsync<PokemonBase>(pokemonInfo.pokemon);
@@ -91,7 +135,7 @@ public class PokemonListMenu : MonoBehaviour
             }
             else
             {
-                Debug.LogError($"Failed to load Pokémon {pokemonInfo.pokemon}");
+                Debug.LogError($"Failed to load Pokemon {pokemonInfo.pokemon}");
                 pokemons.Add(null);
             }
         }
@@ -137,7 +181,8 @@ public class PokemonListMenu : MonoBehaviour
 
         PokemonBase pokemon = pokemons[GetCharacterIndex(characterInfo)];
 
-        if (pokemon != null) {
+        if (pokemon != null)
+        {
             modelInstance = Instantiate(pokemon.Evolutions[pokemon.Evolutions.Length - 1].newModel);
             pokemonModel.ObjectPrefab = modelInstance.transform;
         }
@@ -146,5 +191,44 @@ public class PokemonListMenu : MonoBehaviour
     public void ShowProgressionMenu()
     {
         progressionMenu.gameObject.SetActive(true);
+    }
+
+    public void CollectControllerPrompts(List<ControllerPromptEntry> prompts, GameObject selectedObject)
+    {
+        var scope = GetComponentInParent<ControllerMenuScope>();
+        if (scope != null && !scope.ShouldUseCodeFallbackActions()) return;
+        if (progressionMenu != null && progressionMenu.gameObject.activeInHierarchy) return;
+
+        if (selectedIndex >= 0)
+        {
+            prompts.Add(new ControllerPromptEntry(ControllerPromptButton.ActionX, "Progression", 30));
+        }
+
+        if (favouriteButton != null && favouriteButton.gameObject.activeInHierarchy && favouriteButton.IsInteractable())
+        {
+            prompts.Add(new ControllerPromptEntry(ControllerPromptButton.ActionY, "Favourite", 40));
+        }
+    }
+
+    public bool TryHandleControllerAction(ControllerPromptButton button, GameObject selectedObject)
+    {
+        var scope = GetComponentInParent<ControllerMenuScope>();
+        if (scope != null && !scope.ShouldUseCodeFallbackActions()) return false;
+        if (progressionMenu != null && progressionMenu.gameObject.activeInHierarchy) return false;
+
+        if (button == ControllerPromptButton.ActionX && selectedIndex >= 0)
+        {
+            ShowProgressionMenu();
+            return true;
+        }
+
+        if (button == ControllerPromptButton.ActionY && favouriteButton != null &&
+            favouriteButton.gameObject.activeInHierarchy && favouriteButton.IsInteractable())
+        {
+            favouriteButton.onClick.Invoke();
+            return true;
+        }
+
+        return false;
     }
 }

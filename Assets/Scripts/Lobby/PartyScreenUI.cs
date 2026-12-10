@@ -4,9 +4,11 @@ using System.Collections.Generic;
 using Player = Unite.Multiplayer.GameSessionPlayer;
 using Lobby = Unite.Multiplayer.GameSessionView;
 using UnityEngine;
+using Unite.UI.ControllerNavigation;
+using Unite.UI.LobbyNavigation;
 using UnityEngine.UI;
 
-public class PartyScreenUI : MonoBehaviour
+public class PartyScreenUI : MonoBehaviour, ILobbyFocusProvider, IControllerActionProvider
 {
     [SerializeField] private GameObject playerIconPrefab;
     [SerializeField] private GameObject playerIconHolder;
@@ -40,6 +42,94 @@ private Dictionary<Team, List<LobbyPlayerIcon>> teamPlayerIcons = new Dictionary
     private LobbyController.LobbyType? lastLobbyType = null;
     private bool lastMatchmakingState = false;
 
+    public Transform ActiveFocusRoot => transform;
+
+    public Selectable GetDefaultSelectable()
+    {
+        if (openLobbyToggle != null && openLobbyToggle.gameObject.activeInHierarchy && openLobbyToggle.IsInteractable())
+            return openLobbyToggle;
+        if (customLobbyToggle != null && customLobbyToggle.gameObject.activeInHierarchy && customLobbyToggle.IsInteractable())
+            return customLobbyToggle;
+        if (standardsLobbyToggle != null && standardsLobbyToggle.gameObject.activeInHierarchy && standardsLobbyToggle.IsInteractable())
+            return standardsLobbyToggle;
+        return null;
+    }
+
+    public void CollectControllerPrompts(List<ControllerPromptEntry> prompts, GameObject selectedObject)
+    {
+        var scope = GetComponent<ControllerMenuScope>() ?? GetComponentInParent<ControllerMenuScope>();
+        if (scope != null && !scope.ShouldUseCodeFallbackActions()) return;
+        if (startGameButton != null && startGameButton.gameObject.activeInHierarchy && startGameButton.IsInteractable())
+        {
+            prompts.Add(new ControllerPromptEntry(ControllerPromptButton.Plus, "Start", 15));
+        }
+
+        if (LobbyController.Instance != null && LobbyController.Instance.IsCustomLobby())
+        {
+            prompts.Add(new ControllerPromptEntry(ControllerPromptButton.ActionY, "Switch Team", 35));
+        }
+
+        if (addBotsButton != null && addBotsButton.gameObject.activeInHierarchy && addBotsButton.IsInteractable())
+        {
+            prompts.Add(new ControllerPromptEntry(ControllerPromptButton.ActionX, "Add Bots", 40));
+        }
+
+        if (clearBotsButton != null && clearBotsButton.gameObject.activeInHierarchy && clearBotsButton.IsInteractable())
+        {
+            prompts.Add(new ControllerPromptEntry(ControllerPromptButton.Minus, "Clear Bots", 45));
+        }
+
+        var chat = GetComponentInChildren<ChatManager>(true);
+        if (chat != null && !chat.IsChatOpen)
+        {
+            prompts.Add(new ControllerPromptEntry(ControllerPromptButton.RightBumper, "Chat", 65));
+        }
+    }
+
+    public bool TryHandleControllerAction(ControllerPromptButton button, GameObject selectedObject)
+    {
+        var scope = GetComponent<ControllerMenuScope>() ?? GetComponentInParent<ControllerMenuScope>();
+        if (scope != null && !scope.ShouldUseCodeFallbackActions()) return false;
+        if (button == ControllerPromptButton.Plus && startGameButton != null &&
+            startGameButton.gameObject.activeInHierarchy && startGameButton.IsInteractable())
+        {
+            startGameButton.onClick.Invoke();
+            return true;
+        }
+
+        if (button == ControllerPromptButton.ActionY && LobbyController.Instance != null && LobbyController.Instance.IsCustomLobby())
+        {
+            SwitchTeam();
+            return true;
+        }
+
+        if (button == ControllerPromptButton.ActionX && addBotsButton != null &&
+            addBotsButton.gameObject.activeInHierarchy && addBotsButton.IsInteractable())
+        {
+            addBotsButton.onClick.Invoke();
+            return true;
+        }
+
+        if (button == ControllerPromptButton.Minus && clearBotsButton != null &&
+            clearBotsButton.gameObject.activeInHierarchy && clearBotsButton.IsInteractable())
+        {
+            clearBotsButton.onClick.Invoke();
+            return true;
+        }
+
+        if (button == ControllerPromptButton.RightBumper)
+        {
+            var chat = GetComponentInChildren<ChatManager>(true);
+            if (chat != null && !chat.IsChatOpen)
+            {
+                chat.OpenChat();
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private void Awake()
     {
         for (short slot = 0; slot < spectatorIcons.Length; slot++)
@@ -55,9 +145,21 @@ private Dictionary<Team, List<LobbyPlayerIcon>> teamPlayerIcons = new Dictionary
     private void Start()
     {
         BindBotButtons();
+        RegisterControllerOnlyShortcutButtons();
         openLobbyToggle.onValueChanged.AddListener((value) => LobbyController.Instance.ChangeLobbyVisibility(!value));
         customLobbyToggle.onValueChanged.AddListener(OnCustomLobbyToggleChanged);
         standardsLobbyToggle.onValueChanged.AddListener(OnStandardsLobbyToggleChanged);
+    }
+
+
+    private void RegisterControllerOnlyShortcutButtons()
+    {
+        var scope = GetComponent<ControllerMenuScope>() ?? GetComponentInParent<ControllerMenuScope>();
+        if (scope == null) return;
+
+        scope.RegisterControllerOnlySelectable(transform.Find("SwitchTeamButton")?.GetComponent<Selectable>());
+        scope.RegisterControllerOnlySelectable(transform.Find("PartyChatNotification")?.GetComponent<Selectable>());
+        scope.RegisterControllerOnlySelectable(transform.Find("Topbar/LeaveLobbyButton")?.GetComponent<Selectable>());
     }
 
     private void OnCustomLobbyToggleChanged(bool isOn)

@@ -1,11 +1,13 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using Unite.Statistics;
+using Unite.UI.ControllerNavigation;
 using Unite.UI.PlayerProfile;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class BattleInfoUI : MonoBehaviour
+public class BattleInfoUI : MonoBehaviour, IControllerActionProvider
 {
     private static readonly Color VictoryBadgeColor = new Color(1f, 0.78f, 0.16f, 1f);
     private static readonly Color DefeatBadgeColor = new Color(0.32f, 0.60f, 0.92f, 1f);
@@ -75,6 +77,56 @@ public class BattleInfoUI : MonoBehaviour
         {
             continueButton.onClick.AddListener(ClosePanel);
         }
+
+        var scope = GetComponent<ControllerMenuScope>();
+        if (scope == null)
+        {
+            scope = gameObject.AddComponent<ControllerMenuScope>();
+            scope.Configure(
+                name: "BattleInfoOverlay",
+                scopePriority: 20,
+                cancelButton: closeHeaderButton != null ? closeHeaderButton : continueButton,
+                cancelLabel: "Back");
+        }
+
+        scope.SetRuntimeCancelHandler(() =>
+        {
+            if (!gameObject.activeInHierarchy) return false;
+            ClosePanel();
+            return true;
+        }, () => gameObject.activeInHierarchy, "Back");
+
+        scope.RegisterControllerOnlySelectable(closeHeaderButton);
+        scope.RegisterControllerOnlySelectable(continueButton);
+        scope.RegisterControllerOnlySelectables(menuOptions);
+    }
+
+    public void CollectControllerPrompts(List<ControllerPromptEntry> prompts, GameObject selectedObject)
+    {
+        if (menuOptions != null && menuOptions.Length > 1)
+        {
+            prompts.Add(new ControllerPromptEntry(ControllerPromptButton.LeftBumper, "Prev Tab", 60));
+            prompts.Add(new ControllerPromptEntry(ControllerPromptButton.RightBumper, "Next Tab", 61));
+        }
+    }
+
+    public bool TryHandleControllerAction(ControllerPromptButton button, GameObject selectedObject)
+    {
+        if (menuOptions == null || menuOptions.Length <= 1) return false;
+
+        if (button == ControllerPromptButton.LeftBumper)
+        {
+            SelectTab((currentTabIndex - 1 + menuOptions.Length) % menuOptions.Length);
+            return true;
+        }
+
+        if (button == ControllerPromptButton.RightBumper)
+        {
+            SelectTab((currentTabIndex + 1) % menuOptions.Length);
+            return true;
+        }
+
+        return false;
     }
 
     public void Initialize(GameResults gameResults)

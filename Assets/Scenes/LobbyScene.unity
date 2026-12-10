@@ -482,7 +482,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -1370,7 +1370,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -1683,7 +1683,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -2958,7 +2958,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -3762,7 +3762,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -3795,7 +3795,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 942468089}
         m_TargetAssemblyTypeName: MainMenuUI, Assembly-CSharp
-        m_MethodName: ShowMainMenuUI
+        m_MethodName: NavigateBack
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -3947,7 +3947,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -5775,7 +5775,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -6782,6 +6782,7 @@ GameObject:
   - component: {fileID: 296340165}
   - component: {fileID: 296340164}
   - component: {fileID: 296340163}
+  - component: {fileID: 296340167}
   m_Layer: 5
   m_Name: PokemonMenu
   m_TagString: Untagged
@@ -6873,6 +6874,65 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &296340167
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 296340162}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5493b485b7c97907f9fd38e65264af34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Unite.UI.ControllerNavigation.ControllerMenuScope
+  scopeName: Pokemon
+  priority: 0
+  focusRootOverride: {fileID: 0}
+  defaultSelected: {fileID: 0}
+  rememberLastSelection: 1
+  autoFocusOnEnable: 1
+  confineNavigationToScope: 1
+  autoScrollIntoView: 1
+  allowRightStickScroll: 1
+  allowLeftStickScroll: 0
+  primaryScrollRect: {fileID: 0}
+  excludedFromAutoFocus: []
+  excludeShortcutButtonsFromNavigation: 1
+  controllerActionOnlySelectables:
+  - {fileID: 1084647006}
+  showConfirmPrompt: 1
+  defaultConfirmLabel: OK
+  handleCancelButton: 1
+  showCancelPrompt: 1
+  cancelPromptLabel: Back
+  cancelTargetButton: {fileID: 0}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls: []
+  useCodeFallbackActions: 0
+  menuActions:
+  - button: 2
+    promptLabel: Progression
+    enabled: 1
+    showInPromptBar: 1
+    playConfirmSound: 0
+    promptOrder: 30
+    targetButton: {fileID: 129316746}
+    onTriggered:
+      m_PersistentCalls:
+        m_Calls: []
+  - button: 3
+    promptLabel: Favourite
+    enabled: 1
+    showInPromptBar: 1
+    playConfirmSound: 0
+    promptOrder: 40
+    targetButton: {fileID: 2722425}
+    onTriggered:
+      m_PersistentCalls:
+        m_Calls: []
+  customNavigationLinks: []
 --- !u!1 &297731581
 GameObject:
   m_ObjectHideFlags: 0
@@ -8900,7 +8960,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -30223,6 +30283,110 @@ RectTransform:
     type: 3}
   m_PrefabInstance: {fileID: 3131970415267790421}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &481225067
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 481225062}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5493b485b7c97907f9fd38e65264af34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Unite.UI.ControllerNavigation.ControllerMenuScope
+  scopeName: Clothes
+  priority: 0
+  focusRootOverride: {fileID: 0}
+  defaultSelected: {fileID: 0}
+  rememberLastSelection: 1
+  autoFocusOnEnable: 1
+  confineNavigationToScope: 1
+  autoScrollIntoView: 1
+  allowRightStickScroll: 1
+  allowLeftStickScroll: 0
+  primaryScrollRect: {fileID: 0}
+  excludedFromAutoFocus: []
+  excludeShortcutButtonsFromNavigation: 1
+  controllerActionOnlySelectables: []
+  showConfirmPrompt: 1
+  defaultConfirmLabel: OK
+  handleCancelButton: 1
+  showCancelPrompt: 1
+  cancelPromptLabel: Back
+  cancelTargetButton: {fileID: 0}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls: []
+  useCodeFallbackActions: 0
+  menuActions:
+  - button: 3
+    promptLabel: Colors
+    enabled: 1
+    showInPromptBar: 1
+    playConfirmSound: 1
+    promptOrder: 30
+    targetButton: {fileID: 0}
+    onTriggered:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 3131970415267790422}
+          m_TargetAssemblyTypeName: ClothesSelector, Assembly-CSharp
+          m_MethodName: ToggleColorPickers
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: 
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  - button: 4
+    promptLabel: Prev
+    enabled: 1
+    showInPromptBar: 1
+    playConfirmSound: 1
+    promptOrder: 60
+    targetButton: {fileID: 0}
+    onTriggered:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 3131970415267790422}
+          m_TargetAssemblyTypeName: ClothesSelector, Assembly-CSharp
+          m_MethodName: SelectPrevCategory
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: 
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  - button: 5
+    promptLabel: Next
+    enabled: 1
+    showInPromptBar: 1
+    playConfirmSound: 1
+    promptOrder: 61
+    targetButton: {fileID: 0}
+    onTriggered:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 3131970415267790422}
+          m_TargetAssemblyTypeName: ClothesSelector, Assembly-CSharp
+          m_MethodName: SelectNextCategory
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: 
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  customNavigationLinks: []
 --- !u!1 &484063871
 GameObject:
   m_ObjectHideFlags: 0
@@ -30311,7 +30475,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -30604,7 +30768,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -30673,7 +30837,7 @@ MonoBehaviour:
         m_CallState: 2
       - m_Target: {fileID: 942468089}
         m_TargetAssemblyTypeName: MainMenuUI, Assembly-CSharp
-        m_MethodName: ShowMainMenuUI
+        m_MethodName: NavigateBack
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -32045,7 +32209,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -32171,7 +32335,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -32754,7 +32918,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -32988,6 +33152,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 670461830}
+  - component: {fileID: 670461831}
   m_Layer: 5
   m_Name: MainMenuUI
   m_TagString: Untagged
@@ -33019,6 +33184,77 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &670461831
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 670461829}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5493b485b7c97907f9fd38e65264af34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Unite.UI.ControllerNavigation.ControllerMenuScope
+  scopeName: MainMenu
+  priority: 0
+  focusRootOverride: {fileID: 0}
+  defaultSelected: {fileID: 774724977}
+  rememberLastSelection: 1
+  autoFocusOnEnable: 1
+  confineNavigationToScope: 1
+  autoScrollIntoView: 1
+  allowRightStickScroll: 1
+  allowLeftStickScroll: 0
+  primaryScrollRect: {fileID: 0}
+  excludedFromAutoFocus: []
+  excludeShortcutButtonsFromNavigation: 1
+  controllerActionOnlySelectables:
+  - {fileID: 623946086}
+  showConfirmPrompt: 1
+  defaultConfirmLabel: OK
+  handleCancelButton: 0
+  showCancelPrompt: 0
+  cancelPromptLabel: Back
+  cancelTargetButton: {fileID: 0}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls: []
+  useCodeFallbackActions: 0
+  menuActions:
+  - button: 6
+    promptLabel: Trainer Menu
+    enabled: 1
+    showInPromptBar: 1
+    playConfirmSound: 0
+    promptOrder: 20
+    targetButton: {fileID: 623946086}
+    onTriggered:
+      m_PersistentCalls:
+        m_Calls: []
+  - button: 8
+    promptLabel: Settings
+    enabled: 1
+    showInPromptBar: 1
+    playConfirmSound: 1
+    promptOrder: 80
+    targetButton: {fileID: 0}
+    onTriggered:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 942468089}
+          m_TargetAssemblyTypeName: MainMenuUI, Assembly-CSharp
+          m_MethodName: OpenSettingsMenu
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: 
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  customNavigationLinks: []
 --- !u!1 &671985756
 GameObject:
   m_ObjectHideFlags: 0
@@ -34196,6 +34432,7 @@ GameObject:
   m_Component:
   - component: {fileID: 707819984}
   - component: {fileID: 707819985}
+  - component: {fileID: 707819986}
   m_Layer: 5
   m_Name: ProgressionMenu
   m_TagString: Untagged
@@ -34244,6 +34481,89 @@ MonoBehaviour:
   menuToggles:
   - {fileID: 1487938950}
   - {fileID: 1346453836}
+--- !u!114 &707819986
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 707819983}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5493b485b7c97907f9fd38e65264af34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Unite.UI.ControllerNavigation.ControllerMenuScope
+  scopeName: PokemonProgression
+  priority: 20
+  focusRootOverride: {fileID: 0}
+  defaultSelected: {fileID: 0}
+  rememberLastSelection: 1
+  autoFocusOnEnable: 1
+  confineNavigationToScope: 1
+  autoScrollIntoView: 1
+  allowRightStickScroll: 1
+  allowLeftStickScroll: 0
+  primaryScrollRect: {fileID: 0}
+  excludedFromAutoFocus: []
+  excludeShortcutButtonsFromNavigation: 1
+  controllerActionOnlySelectables:
+  - {fileID: 1934892366}
+  showConfirmPrompt: 1
+  defaultConfirmLabel: OK
+  handleCancelButton: 1
+  showCancelPrompt: 1
+  cancelPromptLabel: Back
+  cancelTargetButton: {fileID: 1934892366}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls: []
+  useCodeFallbackActions: 0
+  menuActions:
+  - button: 4
+    promptLabel: Evolution
+    enabled: 1
+    showInPromptBar: 1
+    playConfirmSound: 1
+    promptOrder: 60
+    targetButton: {fileID: 0}
+    onTriggered:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 707819985}
+          m_TargetAssemblyTypeName: ProgressionMenu, Assembly-CSharp
+          m_MethodName: SelectEvolutionTab
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: 
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  - button: 5
+    promptLabel: Moves
+    enabled: 1
+    showInPromptBar: 1
+    playConfirmSound: 1
+    promptOrder: 61
+    targetButton: {fileID: 0}
+    onTriggered:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 707819985}
+          m_TargetAssemblyTypeName: ProgressionMenu, Assembly-CSharp
+          m_MethodName: SelectMovesTab
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: 
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  customNavigationLinks: []
 --- !u!1 &719748528
 GameObject:
   m_ObjectHideFlags: 0
@@ -36253,7 +36573,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -37302,7 +37622,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -37636,7 +37956,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -38199,7 +38519,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -39078,6 +39398,7 @@ MonoBehaviour:
   trainerModel: {fileID: 470490169}
   matchmakingBarUI: {fileID: 1407823283}
   favouritePokemonSpawnPoint: {fileID: 1608741749}
+  menuNavigator: {fileID: 0}
 --- !u!4 &942468090
 Transform:
   m_ObjectHideFlags: 0
@@ -39251,7 +39572,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -39284,7 +39605,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 942468089}
         m_TargetAssemblyTypeName: MainMenuUI, Assembly-CSharp
-        m_MethodName: ShowMainMenuUI
+        m_MethodName: NavigateBack
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -41016,7 +41337,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -41061,7 +41382,7 @@ MonoBehaviour:
         m_CallState: 2
       - m_Target: {fileID: 942468089}
         m_TargetAssemblyTypeName: MainMenuUI, Assembly-CSharp
-        m_MethodName: ShowMainMenuUI
+        m_MethodName: NavigateBack
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -43094,7 +43415,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -43935,7 +44256,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -44912,7 +45233,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -46205,6 +46526,7 @@ GameObject:
   - component: {fileID: 1355289021}
   - component: {fileID: 1355289020}
   - component: {fileID: 1355289023}
+  - component: {fileID: 1355289024}
   m_Layer: 5
   m_Name: TrainerCardEditor
   m_TagString: Untagged
@@ -46320,6 +46642,89 @@ MonoBehaviour:
   normalMenu: {fileID: 1518451686}
   backgroundMenu: {fileID: 1421764225}
   frameMenu: {fileID: 798530762}
+--- !u!114 &1355289024
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1355289018}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5493b485b7c97907f9fd38e65264af34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Unite.UI.ControllerNavigation.ControllerMenuScope
+  scopeName: TrainerCardEditor
+  priority: 0
+  focusRootOverride: {fileID: 0}
+  defaultSelected: {fileID: 0}
+  rememberLastSelection: 1
+  autoFocusOnEnable: 1
+  confineNavigationToScope: 1
+  autoScrollIntoView: 1
+  allowRightStickScroll: 1
+  allowLeftStickScroll: 0
+  primaryScrollRect: {fileID: 0}
+  excludedFromAutoFocus: []
+  excludeShortcutButtonsFromNavigation: 1
+  controllerActionOnlySelectables:
+  - {fileID: 513402191}
+  showConfirmPrompt: 1
+  defaultConfirmLabel: OK
+  handleCancelButton: 1
+  showCancelPrompt: 1
+  cancelPromptLabel: Back
+  cancelTargetButton: {fileID: 0}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls: []
+  useCodeFallbackActions: 0
+  menuActions:
+  - button: 4
+    promptLabel: Prev Tab
+    enabled: 1
+    showInPromptBar: 1
+    playConfirmSound: 1
+    promptOrder: 60
+    targetButton: {fileID: 0}
+    onTriggered:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1355289023}
+          m_TargetAssemblyTypeName: TrainerCardEditor, Assembly-CSharp
+          m_MethodName: SelectPrevTab
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: 
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  - button: 5
+    promptLabel: Next Tab
+    enabled: 1
+    showInPromptBar: 1
+    playConfirmSound: 1
+    promptOrder: 61
+    targetButton: {fileID: 0}
+    onTriggered:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1355289023}
+          m_TargetAssemblyTypeName: TrainerCardEditor, Assembly-CSharp
+          m_MethodName: SelectNextTab
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: 
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  customNavigationLinks: []
 --- !u!1001 &1356830893
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -46533,7 +46938,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -49568,7 +49973,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -52098,6 +52503,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1690913716}
   - component: {fileID: 1690913717}
+  - component: {fileID: 1690913718}
   m_Layer: 5
   m_Name: FindLobbyMenuUI
   m_TagString: Untagged
@@ -52144,6 +52550,67 @@ MonoBehaviour:
     type: 3}
   lobbyListContent: {fileID: 1012056009}
   noLobbiesText: {fileID: 1648763518}
+--- !u!114 &1690913718
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1690913715}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5493b485b7c97907f9fd38e65264af34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Unite.UI.ControllerNavigation.ControllerMenuScope
+  scopeName: FindLobby
+  priority: 0
+  focusRootOverride: {fileID: 0}
+  defaultSelected: {fileID: 0}
+  rememberLastSelection: 1
+  autoFocusOnEnable: 1
+  confineNavigationToScope: 1
+  autoScrollIntoView: 1
+  allowRightStickScroll: 1
+  allowLeftStickScroll: 0
+  primaryScrollRect: {fileID: 0}
+  excludedFromAutoFocus: []
+  excludeShortcutButtonsFromNavigation: 1
+  controllerActionOnlySelectables:
+  - {fileID: 952573196}
+  showConfirmPrompt: 1
+  defaultConfirmLabel: OK
+  handleCancelButton: 1
+  showCancelPrompt: 1
+  cancelPromptLabel: Back
+  cancelTargetButton: {fileID: 0}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls: []
+  useCodeFallbackActions: 0
+  menuActions:
+  - button: 2
+    promptLabel: Refresh
+    enabled: 1
+    showInPromptBar: 1
+    playConfirmSound: 1
+    promptOrder: 30
+    targetButton: {fileID: 0}
+    onTriggered:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1690913717}
+          m_TargetAssemblyTypeName: FindLobbyMenuUI, Assembly-CSharp
+          m_MethodName: TriggerManualRefresh
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: 
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  customNavigationLinks: []
 --- !u!1 &1702743732
 GameObject:
   m_ObjectHideFlags: 0
@@ -53316,6 +53783,7 @@ GameObject:
   - component: {fileID: 1783873830}
   - component: {fileID: 1783873831}
   - component: {fileID: 1783873832}
+  - component: {fileID: 1783873833}
   m_Layer: 5
   m_Name: PartyLobbyUI
   m_TagString: Untagged
@@ -53433,6 +53901,46 @@ MonoBehaviour:
   notificationSenderText: {fileID: 1047029801}
   notificationMessageText: {fileID: 1774800793}
   notificationDuration: 6
+--- !u!114 &1783873833
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1783873829}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5493b485b7c97907f9fd38e65264af34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Unite.UI.ControllerNavigation.ControllerMenuScope
+  scopeName: PartyLobby
+  priority: 0
+  focusRootOverride: {fileID: 0}
+  defaultSelected: {fileID: 0}
+  rememberLastSelection: 1
+  autoFocusOnEnable: 1
+  confineNavigationToScope: 1
+  autoScrollIntoView: 1
+  allowRightStickScroll: 1
+  allowLeftStickScroll: 0
+  primaryScrollRect: {fileID: 0}
+  excludedFromAutoFocus: []
+  excludeShortcutButtonsFromNavigation: 1
+  controllerActionOnlySelectables:
+  - {fileID: 1180424170}
+  - {fileID: 864865003}
+  showConfirmPrompt: 1
+  defaultConfirmLabel: OK
+  handleCancelButton: 1
+  showCancelPrompt: 1
+  cancelPromptLabel: Leave
+  cancelTargetButton: {fileID: 1180424170}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls: []
+  useCodeFallbackActions: 0
+  menuActions: []
+  customNavigationLinks: []
 --- !u!1 &1785510102
 GameObject:
   m_ObjectHideFlags: 0
@@ -55330,7 +55838,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -56083,7 +56591,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -56835,6 +57343,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2029761746}
   - component: {fileID: 2029761747}
+  - component: {fileID: 2029761748}
   m_Layer: 5
   m_Name: PlayerMenu
   m_TagString: Untagged
@@ -56878,6 +57387,46 @@ MonoBehaviour:
   playerName: {fileID: 1236404002}
   trainerCard: {fileID: 7613318651079417511}
   background: {fileID: 571816390}
+--- !u!114 &2029761748
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2029761745}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5493b485b7c97907f9fd38e65264af34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Unite.UI.ControllerNavigation.ControllerMenuScope
+  scopeName: PlayerMenu
+  priority: 10
+  focusRootOverride: {fileID: 0}
+  defaultSelected: {fileID: 0}
+  rememberLastSelection: 1
+  autoFocusOnEnable: 1
+  confineNavigationToScope: 1
+  autoScrollIntoView: 1
+  allowRightStickScroll: 1
+  allowLeftStickScroll: 0
+  primaryScrollRect: {fileID: 0}
+  excludedFromAutoFocus:
+  - {fileID: 159736088}
+  excludeShortcutButtonsFromNavigation: 1
+  controllerActionOnlySelectables:
+  - {fileID: 159736088}
+  showConfirmPrompt: 1
+  defaultConfirmLabel: OK
+  handleCancelButton: 1
+  showCancelPrompt: 1
+  cancelPromptLabel: Back
+  cancelTargetButton: {fileID: 0}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls: []
+  useCodeFallbackActions: 1
+  menuActions: []
+  customNavigationLinks: []
 --- !u!1 &2030023736
 GameObject:
   m_ObjectHideFlags: 0
@@ -60112,8 +60661,24 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8318045555081730315, guid: b6eb0835bc9b802418fdf72650ec8c51,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 481225067}
   m_SourcePrefab: {fileID: 100100000, guid: b6eb0835bc9b802418fdf72650ec8c51, type: 3}
+--- !u!114 &3131970415267790422 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4192771898800763931, guid: b6eb0835bc9b802418fdf72650ec8c51,
+    type: 3}
+  m_PrefabInstance: {fileID: 3131970415267790421}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 175cee9849474ad40b0514e4e9673110, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &3575869607516940618
 GameObject:
   m_ObjectHideFlags: 0
@@ -60891,15 +61456,275 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 595571049}
     m_Modifications:
+    - target: {fileID: 992822227979861333, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 992822227979861333, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 992822227979861333, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 992822227979861333, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 992822227979861333, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 992822227979861333, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1970310004600415611, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1970310004600415611, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1970310004600415611, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1970310004600415611, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1970310004600415611, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1970310004600415611, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2362116346005749796, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2362116346005749796, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2362116346005749796, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2362116346005749796, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2362116346005749796, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2540075984298998842, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2540075984298998842, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2540075984298998842, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2540075984298998842, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2540075984298998842, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2540075984298998842, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3308817354001060400, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3308817354001060400, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3308817354001060400, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3308817354001060400, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3308817354001060400, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3308817354001060400, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4526150087591333567, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4526150087591333567, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4526150087591333567, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4526150087591333567, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4526150087591333567, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4526150087591333567, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4624562025482289509, guid: 8593f23194ac30a7e82f53504ae9f7c7,
         type: 3}
       propertyPath: mainMenuUI
       value: 
       objectReference: {fileID: 942468089}
+    - target: {fileID: 4751319539901887502, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4751319539901887502, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4751319539901887502, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4751319539901887502, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4751319539901887502, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4751319539901887502, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5048500316852014602, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5048500316852014602, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5048500316852014602, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5048500316852014602, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5048500316852014602, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5048500316852014602, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5173354084826873239, guid: 8593f23194ac30a7e82f53504ae9f7c7,
         type: 3}
       propertyPath: m_Name
       value: PlayerProfileMenu
+      objectReference: {fileID: 0}
+    - target: {fileID: 5220382299683868062, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5220382299683868062, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5220382299683868062, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5220382299683868062, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5220382299683868062, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5896662768452023324, guid: 8593f23194ac30a7e82f53504ae9f7c7,
         type: 3}
@@ -60999,6 +61824,91 @@ PrefabInstance:
     - target: {fileID: 5896662768452023324, guid: 8593f23194ac30a7e82f53504ae9f7c7,
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6282387984669004820, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6282387984669004820, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6282387984669004820, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6282387984669004820, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6282387984669004820, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6282387984669004820, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8212498170044205541, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8212498170044205541, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8212498170044205541, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8212498170044205541, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8212498170044205541, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8212498170044205541, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9078989628662893650, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9078989628662893650, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9078989628662893650, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9078989628662893650, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9078989628662893650, guid: 8593f23194ac30a7e82f53504ae9f7c7,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []

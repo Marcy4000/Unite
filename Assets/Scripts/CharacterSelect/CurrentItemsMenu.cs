@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
+using Unite.UI.ControllerNavigation;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,6 +20,18 @@ public class CurrentItemsMenu : MonoBehaviour
     private List<Toggle> toggles = new List<Toggle>();
 
     public List<HeldItemInfo> SelectedHeldItems => selectedHeldItems;
+
+    public Selectable GetFirstSlotSelectable()
+    {
+        for (int i = 0; i < toggles.Count; i++)
+        {
+            if (toggles[i] != null && toggles[i].gameObject.activeInHierarchy && toggles[i].IsInteractable())
+            {
+                return toggles[i];
+            }
+        }
+        return null;
+    }
 
     public System.Action OnItemsChanged;
 
@@ -49,6 +62,18 @@ public class CurrentItemsMenu : MonoBehaviour
             itemIcon.Toggle.onValueChanged.AddListener(OnSelectedHeldItemChange);
 
             toggles.Add(itemIcon.Toggle);
+        }
+
+        if (iconHolder != null)
+        {
+            var group = iconHolder.GetComponent<ControllerNavigationGroup>();
+            if (group == null)
+            {
+                group = iconHolder.gameObject.AddComponent<ControllerNavigationGroup>();
+                group.Configure(ControllerNavigationGroupLayout.HorizontalList);
+            }
+            group.SetDynamicEscapeProviders(right: () => heldItemPicker != null ? heldItemPicker.GetFirstNavigableSelectable() : null);
+            group.MarkDirty();
         }
 
         StartCoroutine(InitializeItemPicker(heldItems[0]));

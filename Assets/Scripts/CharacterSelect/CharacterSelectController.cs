@@ -9,6 +9,8 @@ using JSAM;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.AddressableAssets;
 using DG.Tweening;
+using Unite.UI.ControllerNavigation;
+using UnityEngine.UI;
 using UnityEngine.TextCore.Text;
 
 public enum CharacterSelectPhase : byte { Selection, Preview }
@@ -136,6 +138,8 @@ public class CharacterSelectController : NetworkBehaviour
         mainScreen.SetActive(true);
         previewScreenUI.gameObject.SetActive(false);
         pokemonInfo.gameObject.SetActive(false);
+
+        ConfigureControllerScopes();
 
         trainerModel.InitializeClothes(PlayerClothesInfo.Deserialize(LobbyController.Instance.Player.Data["ClothingInfo"].Value));
 
@@ -364,6 +368,72 @@ public class CharacterSelectController : NetworkBehaviour
         else
         {
             Debug.LogError("Failed to load asset.");
+        }
+    }
+
+    private void ConfigureControllerScopes()
+    {
+        var battlePrep = FindFirstObjectByType<BattlePrepController>(FindObjectsInactive.Include);
+        var lanePicker = FindFirstObjectByType<LanePickerUI>(FindObjectsInactive.Include);
+
+        if (mainScreen != null)
+        {
+            var mainScope = mainScreen.GetComponent<ControllerMenuScope>();
+            if (mainScope == null)
+            {
+                mainScope = mainScreen.AddComponent<ControllerMenuScope>();
+                mainScope.Configure(name: "CharacterSelect", scopePriority: 0, showCancel: false, handleCancel: false);
+            }
+
+            if (battlePrep != null)
+            {
+                if (mainScope.ShouldUseCodeFallbackActions())
+                {
+                    mainScope.SetRuntimeAction(ControllerPromptButton.ActionX, "Battle Prep", () => battlePrep.ShowBattlePrep(),
+                        () => !battlePrep.IsOpen, promptOrder: 30);
+                }
+                mainScope.RegisterControllerOnlySelectable(mainScreen.transform.Find("BattlePreparationsButton")?.GetComponent<Selectable>());
+            }
+
+            if (lanePicker != null)
+            {
+                if (mainScope.ShouldUseCodeFallbackActions())
+                {
+                    mainScope.SetRuntimeAction(ControllerPromptButton.ActionY, "Choose Path", () => lanePicker.Open(),
+                        () => lanePicker.CanOpenPicker, promptOrder: 40);
+                }
+                lanePicker.RegisterOpenButtonsAsControllerOnly(mainScope);
+            }
+        }
+
+        if (previewScreenUI != null)
+        {
+            var previewScope = previewScreenUI.GetComponent<ControllerMenuScope>();
+            if (previewScope == null)
+            {
+                previewScope = previewScreenUI.gameObject.AddComponent<ControllerMenuScope>();
+                previewScope.Configure(name: "CharacterSelectPreview", scopePriority: 0, showCancel: false, handleCancel: false);
+            }
+
+            if (battlePrep != null)
+            {
+                if (previewScope.ShouldUseCodeFallbackActions())
+                {
+                    previewScope.SetRuntimeAction(ControllerPromptButton.ActionX, "Battle Prep", () => battlePrep.ShowBattlePrep(),
+                        () => !battlePrep.IsOpen, promptOrder: 30);
+                }
+                previewScope.RegisterControllerOnlySelectable(previewScreenUI.transform.Find("BattlePreparationsButton")?.GetComponent<Selectable>());
+            }
+
+            if (lanePicker != null)
+            {
+                if (previewScope.ShouldUseCodeFallbackActions())
+                {
+                    previewScope.SetRuntimeAction(ControllerPromptButton.ActionY, "Choose Path", () => lanePicker.Open(),
+                        () => lanePicker.CanOpenPicker, promptOrder: 40);
+                }
+                lanePicker.RegisterOpenButtonsAsControllerOnly(previewScope);
+            }
         }
     }
 }

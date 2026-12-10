@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using TMPro;
+using Unite.UI.ControllerNavigation;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -26,6 +27,16 @@ public sealed class OpenWorldStageMenu : MonoBehaviour
     private void OnEnable()
     {
         Instance = this;
+        if (panel != null && panel.GetComponent<ControllerMenuScope>() == null)
+        {
+            var scope = panel.AddComponent<ControllerMenuScope>();
+            scope.Configure(name: "OpenWorldStageMenu", scopePriority: 15, defaultFocus: closeButton, cancelButton: closeButton, cancelLabel: "Close");
+        }
+        if (scroll != null && scroll.content != null && scroll.content.GetComponent<ControllerNavigationGroup>() == null)
+        {
+            var group = scroll.content.gameObject.AddComponent<ControllerNavigationGroup>();
+            group.Configure(ControllerNavigationGroupLayout.VerticalList);
+        }
         Close();
         closeButton.onClick.AddListener(Close);
     }
@@ -62,8 +73,7 @@ public sealed class OpenWorldStageMenu : MonoBehaviour
     {
         if (!IsMenuOpen) return;
         if (source == null || !source.CanUseConsole(OpenWorldTrainerAvatar.LocalAvatar) ||
-            (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) ||
-            (Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame)) { Close(); return; }
+            (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)) { Close(); return; }
         Refresh();
         ScrollSelectionIntoView();
     }

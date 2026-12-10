@@ -1,4 +1,5 @@
 using TMPro;
+using Unite.UI.ControllerNavigation;
 using Player = Unite.Multiplayer.GameSessionPlayer;
 using UnityEngine;
 using UnityEngine.UI;
@@ -13,6 +14,7 @@ public class LobbyPlayerIcon : MonoBehaviour
     [SerializeField] private GameObject calculatingText;
 
     private Player assignedPlayer;
+    private ControllerFocusTarget switchFocusTarget;
 
     private Team team;
     private short position = 0;
@@ -26,10 +28,48 @@ public class LobbyPlayerIcon : MonoBehaviour
     public string PlayerName => playerNameText.text;
     public string PlayerId => assignedPlayer?.Id;
 
+    private void Awake()
+    {
+        EnsureFocusTarget();
+    }
+
+    private void EnsureFocusTarget()
+    {
+        if (switchFocusTarget != null || switchButton == null) return;
+        switchFocusTarget = switchButton.GetComponent<ControllerFocusTarget>();
+        if (switchFocusTarget == null)
+        {
+            switchFocusTarget = switchButton.gameObject.AddComponent<ControllerFocusTarget>();
+            switchFocusTarget.ConfigureVisual(ControllerFocusFrameStyle.RoundedRect, new Vector4(3f, 3f, 3f, 3f), true, ControllerArrowSide.Left);
+        }
+
+        switchFocusTarget.SetRuntimeAction(
+            ControllerPromptButton.ActionX,
+            "Kick",
+            () =>
+            {
+                if (kickButton != null && kickButton.gameObject.activeInHierarchy && kickButton.IsInteractable())
+                {
+                    kickButton.onClick.Invoke();
+                }
+            },
+            () => kickButton != null && kickButton.gameObject.activeInHierarchy && kickButton.IsInteractable(),
+            promptOrder: 20,
+            targetButton: kickButton);
+
+        if (kickButton != null)
+        {
+            var nav = kickButton.navigation;
+            nav.mode = Navigation.Mode.None;
+            kickButton.navigation = nav;
+        }
+    }
+
     public void InitializeElement(Team team, short position)
     {
         this.team = team;
         this.position = position;
+        EnsureFocusTarget();
     }
 
     public void ResetName()
@@ -42,6 +82,8 @@ public class LobbyPlayerIcon : MonoBehaviour
         kickButton.gameObject.SetActive(false);
         kickButton.onClick.RemoveAllListeners();
         calculatingText.SetActive(false);
+        EnsureFocusTarget();
+        switchFocusTarget?.SetConfirmPrompt("Move Here");
     }
 
     public void InitializePlayer(Player player)
@@ -59,5 +101,7 @@ public class LobbyPlayerIcon : MonoBehaviour
         kickButton.onClick.AddListener(() => LobbyController.Instance.KickPlayer(player.Id));
 
         calculatingText.SetActive(LobbyController.Instance.IsPlayerInResultScreen(player));
+        EnsureFocusTarget();
+        switchFocusTarget?.SetConfirmPrompt("OK", hide: true);
     }
 }

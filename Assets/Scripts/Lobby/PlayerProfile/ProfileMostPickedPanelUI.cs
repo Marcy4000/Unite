@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Unite.Statistics;
+using Unite.UI.ControllerNavigation;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -13,6 +14,41 @@ namespace Unite.UI.PlayerProfile
         [SerializeField] private GameObject emptyStateRoot;
 
         private readonly List<ProfilePokemonStatCardUI> spawnedCards = new List<ProfilePokemonStatCardUI>();
+        private ControllerNavigationGroup gridGroup;
+        private Selectable sidebarEscapeTarget;
+
+        public void SetSidebarEscapeTarget(Selectable sidebarTab)
+        {
+            sidebarEscapeTarget = sidebarTab;
+            if (gridGroup != null)
+            {
+                gridGroup.SetEscapeTargets(left: sidebarEscapeTarget);
+            }
+        }
+
+        public Selectable GetPrimaryContentSelectable()
+        {
+            for (int i = 0; i < spawnedCards.Count; i++)
+            {
+                if (spawnedCards[i] != null && spawnedCards[i].gameObject.activeInHierarchy)
+                {
+                    return spawnedCards[i].Selectable;
+                }
+            }
+            return null;
+        }
+
+        private void EnsureGridGroup()
+        {
+            if (gridGroup != null || gridContent == null) return;
+            gridGroup = gridContent.GetComponent<ControllerNavigationGroup>();
+            if (gridGroup == null)
+            {
+                gridGroup = gridContent.gameObject.AddComponent<ControllerNavigationGroup>();
+                gridGroup.Configure(ControllerNavigationGroupLayout.Grid, wrapH: false, wrapV: false, columns: 4);
+            }
+            gridGroup.SetEscapeTargets(left: sidebarEscapeTarget);
+        }
 
         public void Refresh()
         {
@@ -53,6 +89,13 @@ namespace Unite.UI.PlayerProfile
             for (int i = breakdown.Count; i < spawnedCards.Count; i++)
             {
                 spawnedCards[i].gameObject.SetActive(false);
+            }
+
+            EnsureGridGroup();
+            if (gridGroup != null)
+            {
+                gridGroup.SetEscapeTargets(left: sidebarEscapeTarget);
+                gridGroup.RebuildNavigation();
             }
 
             if (gridScrollRect != null)

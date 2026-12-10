@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unite.UI.ControllerNavigation;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,6 +13,43 @@ public class MovesMenu : MonoBehaviour
     private List<MovesLevelButton> levelButtons = new List<MovesLevelButton>();
 
     private PokemonBase currentPokemon;
+
+    public bool IsMoveInfoOpen => messageBox != null && messageBox.gameObject.activeInHierarchy;
+    public Transform MoveInfoRoot => messageBox != null ? messageBox.transform : null;
+
+    private void Awake()
+    {
+        if (messageBox != null)
+        {
+            var closeBtn = messageBox.transform.Find("Background/TopBarHolder/Close")?.GetComponent<Button>();
+            var scroll = messageBox.GetComponentInChildren<ScrollRect>(true);
+            var boxScope = messageBox.GetComponent<ControllerMenuScope>();
+            if (boxScope == null)
+            {
+                boxScope = messageBox.gameObject.AddComponent<ControllerMenuScope>();
+                boxScope.Configure(
+                    name: "MoveInfoBox",
+                    scopePriority: 30,
+                    cancelButton: closeBtn,
+                    cancelLabel: "Close",
+                    leftStickScroll: true,
+                    scrollRect: scroll);
+            }
+            else
+            {
+                boxScope.SetLeftStickScroll(true, scroll);
+            }
+            boxScope.SetRuntimeCancelHandler(TryCloseMoveInfo, () => IsMoveInfoOpen, "Close");
+            boxScope.RegisterControllerOnlySelectable(closeBtn);
+        }
+    }
+
+    public bool TryCloseMoveInfo()
+    {
+        if (!IsMoveInfoOpen) return false;
+        messageBox.Hide();
+        return true;
+    }
 
     public void Initialize(PokemonBase pokemon)
     {

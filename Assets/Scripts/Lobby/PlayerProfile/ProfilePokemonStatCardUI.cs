@@ -1,5 +1,6 @@
 using TMPro;
 using Unite.Statistics;
+using Unite.UI.ControllerNavigation;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,6 +13,43 @@ namespace Unite.UI.PlayerProfile
         [SerializeField] private TMP_Text pokemonNameText;
         [SerializeField] private TMP_Text totalBattlesValueText;
         [SerializeField] private TMP_Text winRateValueText;
+
+        private Selectable cardSelectable;
+
+        public Selectable Selectable
+        {
+            get
+            {
+                EnsureFocusable();
+                return cardSelectable;
+            }
+        }
+
+        private void Awake()
+        {
+            EnsureFocusable();
+        }
+
+        private void EnsureFocusable()
+        {
+            if (cardSelectable == null)
+            {
+                cardSelectable = GetComponent<Selectable>();
+                if (cardSelectable == null)
+                {
+                    cardSelectable = gameObject.AddComponent<Selectable>();
+                    cardSelectable.transition = Selectable.Transition.None;
+                }
+            }
+
+            var focusTarget = GetComponent<ControllerFocusTarget>();
+            if (focusTarget == null)
+            {
+                focusTarget = gameObject.AddComponent<ControllerFocusTarget>();
+                focusTarget.ConfigureVisual(ControllerFocusFrameStyle.RoundedRect, new Vector4(4f, 4f, 4f, 4f), true, ControllerArrowSide.Left);
+                focusTarget.SetConfirmPrompt(string.Empty, hide: true);
+            }
+        }
 
         public void Bind(string pokemonName, StatBucket stats)
         {

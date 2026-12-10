@@ -1,6 +1,8 @@
 using System.Collections;
+using Unite.UI.ControllerNavigation;
 using UnityEngine;
 using UnityEngine.Networking;
+using UnityEngine.UI;
 
 public class AnnouncementManager : MonoBehaviour
 {
@@ -27,16 +29,100 @@ public class AnnouncementManager : MonoBehaviour
     {
         loadingAnnouncement.appVersion = Application.version;
         webGlAnnouncement.appVersion = Application.version;
+        ConfigureControllerScopes();
+    }
+
+    private void ConfigureControllerScopes()
+    {
+        var closeBtn = transform.Find("CloseButton")?.GetComponent<Button>();
+        var backdropBtn = transform.Find("Background")?.GetComponent<Button>();
+        var announcementScroll = messageBox != null
+            ? messageBox.GetComponentInChildren<ScrollRect>(true)
+            : GetComponentInChildren<ScrollRect>(true);
+
+        var scope = GetComponent<ControllerMenuScope>();
+        if (scope == null)
+        {
+            scope = gameObject.AddComponent<ControllerMenuScope>();
+            scope.Configure(
+                name: "BootAnnouncement",
+                scopePriority: 30,
+                cancelButton: closeBtn,
+                cancelLabel: "Close",
+                showCancel: true,
+                handleCancel: true,
+                rememberSelection: false,
+                confine: true,
+                leftStickScroll: true,
+                scrollRect: announcementScroll);
+        }
+        else
+        {
+            scope.SetLeftStickScroll(true, announcementScroll);
+        }
+
+        scope.SetRuntimeCancelHandler(() =>
+        {
+            if (!gameObject.activeInHierarchy) return false;
+            if (closeBtn != null && closeBtn.gameObject.activeInHierarchy && closeBtn.IsInteractable())
+            {
+                closeBtn.onClick.Invoke();
+            }
+            else
+            {
+                HideAnnouncement();
+            }
+            return true;
+        }, () => gameObject.activeInHierarchy, "Close");
+
+        scope.RegisterControllerOnlySelectable(closeBtn);
+        scope.RegisterControllerOnlySelectable(backdropBtn);
+
+        if (wrongVersionPopup != null)
+        {
+            var wrongCloseBtn = wrongVersionPopup.transform.Find("Background/TopBarHolder/Close")?.GetComponent<Button>();
+            var wrongScroll = wrongVersionPopup.GetComponentInChildren<ScrollRect>(true);
+            var wrongScope = wrongVersionPopup.GetComponent<ControllerMenuScope>();
+            if (wrongScope == null)
+            {
+                wrongScope = wrongVersionPopup.gameObject.AddComponent<ControllerMenuScope>();
+                wrongScope.Configure(
+                    name: "WrongVersionPopup",
+                    scopePriority: 40,
+                    cancelButton: wrongCloseBtn,
+                    cancelLabel: "Close",
+                    showCancel: true,
+                    handleCancel: true,
+                    rememberSelection: false,
+                    confine: true,
+                    leftStickScroll: true,
+                    scrollRect: wrongScroll);
+            }
+            else
+            {
+                wrongScope.SetLeftStickScroll(true, wrongScroll);
+            }
+
+            wrongScope.SetRuntimeCancelHandler(() =>
+            {
+                if (!wrongVersionPopup.gameObject.activeInHierarchy) return false;
+                wrongVersionPopup.Hide();
+                return true;
+            }, () => wrongVersionPopup.gameObject.activeInHierarchy, "Close");
+            wrongScope.RegisterControllerOnlySelectable(wrongCloseBtn);
+        }
     }
 
     public void ShowAnnouncement()
     {
         gameObject.SetActive(true);
+        ControllerNavigationManager.Instance?.RequestFocusRefresh();
     }
 
     public void HideAnnouncement()
     {
         gameObject.SetActive(false);
+        ControllerNavigationManager.Instance?.RequestFocusRefresh();
     }
 
     public void Start()

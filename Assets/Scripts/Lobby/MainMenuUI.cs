@@ -1,6 +1,8 @@
 using System.Collections;
 using JSAM;
 using TMPro;
+using Unite.UI.ControllerNavigation;
+using Unite.UI.LobbyNavigation;
 using Lobby = Unite.Multiplayer.GameSessionView;
 using UnityEngine;
 using UnityEngine.UI;
@@ -22,9 +24,16 @@ public class MainMenuUI : MonoBehaviour
     [SerializeField] private MatchmakingBarUI matchmakingBarUI;
 
     [SerializeField] private Transform favouritePokemonSpawnPoint;
+    [SerializeField] private LobbyMenuNavigator menuNavigator;
     private GameObject favouriteModel;
     private Coroutine favouriteLoading;
     private UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle<PokemonBase> favouriteHandle;
+    private bool navigatorInitialized;
+    private int lastTrainerModelUpdateFrame = -1;
+
+    public LobbyMenuNavigator Navigator => EnsureNavigator();
+    public LobbyMenuId CurrentMenuId => EnsureNavigator().CurrentMenuId;
+    public bool CanNavigateBack => EnsureNavigator().CanGoBack;
 
     private void OnEnable()
     {
@@ -129,126 +138,230 @@ public class MainMenuUI : MonoBehaviour
         AudioManager.PlayMusic(DefaultAudioMusic.LobbyTheme, true);
     }
 
+    private LobbyMenuNavigator EnsureNavigator()
+    {
+        if (menuNavigator == null)
+        {
+            menuNavigator = GetComponent<LobbyMenuNavigator>();
+            if (menuNavigator == null)
+            {
+                menuNavigator = gameObject.AddComponent<LobbyMenuNavigator>();
+            }
+        }
+
+        if (!navigatorInitialized)
+        {
+            navigatorInitialized = true;
+            menuNavigator.Initialize(
+                sceneRoot,
+                OnMenuActivated,
+                OnBeforeMenuBackExit,
+                OnRootBackRequested);
+            RegisterLobbyMenus();
+        }
+
+        return menuNavigator;
+    }
+
+    private void RegisterLobbyMenus()
+    {
+        RegisterMenuByIndex(LobbyMenuId.MainMenu, LobbyMenuPresentation.Root, GetSceneByIndex(0), startLobbyButton);
+        RegisterMenuByIndex(LobbyMenuId.PartyLobby, LobbyMenuPresentation.Root, GetSceneByIndex(1));
+        RegisterMenuByIndex(LobbyMenuId.PlayerMenu, LobbyMenuPresentation.Overlay);
+        RegisterMenuByIndex(LobbyMenuId.Clothes, LobbyMenuPresentation.FullScreen);
+        RegisterMenuByIndex(LobbyMenuId.Pokemon, LobbyMenuPresentation.FullScreen);
+        RegisterMenuByIndex(LobbyMenuId.TrainerCardEditor, LobbyMenuPresentation.FullScreen);
+        RegisterMenuByIndex(LobbyMenuId.FindLobby, LobbyMenuPresentation.FullScreen);
+        RegisterMenuByIndex(LobbyMenuId.PlayerProfile, LobbyMenuPresentation.FullScreen);
+
+        ConfigureMainMenuControllerShortcuts();
+    }
+
+    private void ConfigureMainMenuControllerShortcuts()
+    {
+        int mainIdx = (int)LobbyMenuId.MainMenu;
+        if (lobbyUIs == null || mainIdx < 0 || mainIdx >= lobbyUIs.Length || lobbyUIs[mainIdx] == null) return;
+
+        var mainRoot = lobbyUIs[mainIdx];
+        var mainScope = mainRoot.GetComponent<ControllerMenuScope>();
+        if (mainScope == null) return;
+
+        var playerIconBtn = mainRoot.transform.Find("TopRightCornerIcons/PlayerIcon")?.GetComponent<Button>();
+        var findLobbyBtn = mainRoot.transform.Find("BottomBar/FindLobbyIcon/LobbyFinderButton")?.GetComponent<Button>();
+
+        if (mainScope.ShouldUseCodeFallbackActions())
+        {
+            mainScope.SetRuntimeAction(ControllerPromptButton.ActionX, "Trainer Menu", ShowPlayerMenuUI, promptOrder: 20);
+            mainScope.SetRuntimeAction(ControllerPromptButton.ActionY, "Find Lobby", ShowFindLobbyMenu, promptOrder: 30);
+            mainScope.SetRuntimeAction(ControllerPromptButton.LeftBumper, "Pokémon", ShowPokemonMenu, promptOrder: 40);
+            mainScope.SetRuntimeAction(ControllerPromptButton.RightBumper, "Closet", ShowClothesMenu, promptOrder: 45);
+            mainScope.SetRuntimeAction(ControllerPromptButton.Plus, "Settings", OpenSettingsMenu,
+                () => SettingsManager.Instance != null && !SettingsManager.Instance.IsMenuOpen, promptOrder: 80);
+        }
+
+        // Exclude corner buttons that are triggered directly via X / Y so stick navigation stays on Start / QuickJoin / LobbyID.
+        mainScope.RegisterControllerOnlySelectable(playerIconBtn);
+        mainScope.RegisterControllerOnlySelectable(findLobbyBtn);
+
+        // Exclude Back/Leave/Backdrop buttons on submenus that are handled by B (Cancel).
+        RegisterBackButtonExclusion(LobbyMenuId.PartyLobby, "Topbar/LeaveLobbyButton");
+        RegisterBackButtonExclusion(LobbyMenuId.FindLobby, "Topbar/LeaveLobbyButton");
+        RegisterBackButtonExclusion(LobbyMenuId.PlayerMenu, "BlackBG");
+        RegisterBackButtonExclusion(LobbyMenuId.Pokemon, "PokemonListMenu/BackButton");
+        RegisterBackButtonExclusion(LobbyMenuId.TrainerCardEditor, "BackButton");
+        RegisterBackButtonExclusion(LobbyMenuId.Clothes, "BackButton");
+    }
+
+    private void RegisterBackButtonExclusion(LobbyMenuId menuId, string relativePath)
+    {
+        int idx = (int)menuId;
+        if (lobbyUIs == null || idx < 0 || idx >= lobbyUIs.Length || lobbyUIs[idx] == null) return;
+        var scope = lobbyUIs[idx].GetComponent<ControllerMenuScope>();
+        if (scope == null) return;
+
+        var target = lobbyUIs[idx].transform.Find(relativePath)?.GetComponent<Selectable>();
+        if (target != null)
+        {
+            scope.RegisterControllerOnlySelectable(target);
+        }
+    }
+
+    private void RegisterMenuByIndex(
+        LobbyMenuId menuId,
+        LobbyMenuPresentation defaultPresentation,
+        GameObject pairedScene = null,
+        Selectable defaultSelected = null)
+    {
+        int index = (int)menuId;
+        if (lobbyUIs == null || index < 0 || index >= lobbyUIs.Length || lobbyUIs[index] == null) return;
+        menuNavigator.RegisterMenu(menuId, lobbyUIs[index], defaultPresentation, pairedScene, defaultSelected);
+    }
+
+    private GameObject GetSceneByIndex(int index)
+    {
+        if (lobbyScenes == null || index < 0 || index >= lobbyScenes.Length) return null;
+        return lobbyScenes[index];
+    }
+
+    private void OnMenuActivated(LobbyMenuId activatedMenu, bool isReturning)
+    {
+        if (activatedMenu == LobbyMenuId.PartyLobby && !isReturning)
+        {
+            if (partyScreenUI != null && LobbyController.Instance != null)
+            {
+                partyScreenUI.InitializeUI(LobbyController.Instance.Lobby);
+            }
+        }
+
+        var mainScene = GetSceneByIndex(0);
+        if (mainScene != null && mainScene.activeSelf && trainerModel != null)
+        {
+            if (!trainerModel.IsInitialized)
+            {
+                UpdateTrainerModel();
+            }
+            else if (activatedMenu == LobbyMenuId.MainMenu)
+            {
+                PlayTrainerModelAnimation();
+            }
+        }
+    }
+
+    private void OnBeforeMenuBackExit(LobbyMenuId exitingMenu)
+    {
+        if (exitingMenu == LobbyMenuId.Clothes || exitingMenu == LobbyMenuId.TrainerCardEditor)
+        {
+            RefreshPlayerMenuTrainerCard();
+        }
+
+        if (exitingMenu == LobbyMenuId.Clothes)
+        {
+            UpdateTrainerModel();
+        }
+    }
+
+    private bool OnRootBackRequested(LobbyMenuId rootMenu)
+    {
+        if (rootMenu == LobbyMenuId.PartyLobby &&
+            exitLobbyButton != null &&
+            exitLobbyButton.gameObject.activeInHierarchy &&
+            exitLobbyButton.interactable &&
+            (LobbyController.Instance == null || !LobbyController.Instance.IsMatchmaking))
+        {
+            exitLobbyButton.onClick.Invoke();
+            return true;
+        }
+
+        return false;
+    }
+
+    private void RefreshPlayerMenuTrainerCard()
+    {
+        int index = (int)LobbyMenuId.PlayerMenu;
+        if (lobbyUIs == null || index < 0 || index >= lobbyUIs.Length || lobbyUIs[index] == null) return;
+        var playerMenu = lobbyUIs[index].GetComponent<PlayerMenuUI>();
+        if (playerMenu != null)
+        {
+            playerMenu.RefreshTrainerCard();
+        }
+    }
+
+    public void NavigateBack()
+    {
+        EnsureNavigator().NavigateBack(triggeredByInput: false);
+    }
+
+    public bool TryNavigateBack()
+    {
+        return EnsureNavigator().NavigateBack(triggeredByInput: false);
+    }
+
+    public void OpenSettingsMenu()
+    {
+        if (SettingsManager.Instance != null && !SettingsManager.Instance.IsMenuOpen)
+        {
+            SettingsManager.Instance.OpenSettings();
+        }
+    }
+
     public void ShowPlayerMenuUI()
     {
-        lobbyUIs[2].SetActive(true);
+        EnsureNavigator().OpenMenu(LobbyMenuId.PlayerMenu);
     }
 
     public void ShowLobbyUI()
     {
-        foreach (var lobbyUI in lobbyUIs)
-        {
-            lobbyUI.SetActive(false);
-        }
-
-        foreach (var lobbyScene in lobbyScenes)
-        {
-            lobbyScene.SetActive(false);
-        }
-
-        lobbyUIs[1].SetActive(true);
-        lobbyScenes[1].SetActive(true);
-        partyScreenUI.InitializeUI(LobbyController.Instance.Lobby);
+        EnsureNavigator().SetRoot(LobbyMenuId.PartyLobby);
     }
 
     public void ShowMainMenuUI()
     {
-        foreach (var lobbyUI in lobbyUIs)
-        {
-            lobbyUI.SetActive(false);
-        }
-
-        foreach (var lobbyScene in lobbyScenes)
-        {
-            lobbyScene.SetActive(false);
-        }
-
-        lobbyUIs[0].SetActive(true);
-        lobbyScenes[0].SetActive(true);
-
-        if (!trainerModel.IsInitialized)
-        {
-            UpdateTrainerModel();
-        }
-        PlayTrainerModelAnimation();
+        EnsureNavigator().SetRoot(LobbyMenuId.MainMenu);
     }
 
     public void ShowClothesMenu()
     {
-        foreach (var lobbyUI in lobbyUIs)
-        {
-            lobbyUI.SetActive(false);
-        }
-
-        foreach (var lobbyScene in lobbyScenes)
-        {
-            lobbyScene.SetActive(false);
-        }
-
-        lobbyUIs[3].SetActive(true);
+        EnsureNavigator().OpenMenu(LobbyMenuId.Clothes);
     }
 
     public void ShowPokemonMenu()
     {
-        foreach (var lobbyUI in lobbyUIs)
-        {
-            lobbyUI.SetActive(false);
-        }
-
-        foreach (var lobbyScene in lobbyScenes)
-        {
-            lobbyScene.SetActive(false);
-        }
-
-        lobbyUIs[4].SetActive(true);
+        EnsureNavigator().OpenMenu(LobbyMenuId.Pokemon);
     }
 
     public void ShowTrainerCardEditorMenu()
     {
-        foreach (var lobbyUI in lobbyUIs)
-        {
-            lobbyUI.SetActive(false);
-        }
-
-        foreach (var lobbyScene in lobbyScenes)
-        {
-            lobbyScene.SetActive(false);
-        }
-
-        lobbyUIs[5].SetActive(true);
+        EnsureNavigator().OpenMenu(LobbyMenuId.TrainerCardEditor);
     }
 
     public void ShowFindLobbyMenu()
     {
-        foreach (var lobbyUI in lobbyUIs)
-        {
-            lobbyUI.SetActive(false);
-        }
-
-        foreach (var lobbyScene in lobbyScenes)
-        {
-            lobbyScene.SetActive(false);
-        }
-
-        lobbyUIs[6].SetActive(true);
+        EnsureNavigator().OpenMenu(LobbyMenuId.FindLobby);
     }
 
     public void ShowPlayerProfileMenu()
     {
-        foreach (var lobbyUI in lobbyUIs)
-        {
-            if (lobbyUI != null) lobbyUI.SetActive(false);
-        }
-
-        foreach (var lobbyScene in lobbyScenes)
-        {
-            if (lobbyScene != null) lobbyScene.SetActive(false);
-        }
-
-        if (lobbyUIs.Length > 7 && lobbyUIs[7] != null)
-        {
-            lobbyUIs[7].SetActive(true);
-        }
+        EnsureNavigator().OpenMenu(LobbyMenuId.PlayerProfile);
     }
 
     public void UpdatePartyScreenUI()
@@ -258,6 +371,8 @@ public class MainMenuUI : MonoBehaviour
 
     public void UpdateTrainerModel()
     {
+        if (lastTrainerModelUpdateFrame == Time.frameCount) return;
+        lastTrainerModelUpdateFrame = Time.frameCount;
         StartCoroutine(UpdateTrainerModelRoutine());
     }
 

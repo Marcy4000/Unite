@@ -1,4 +1,5 @@
 using TMPro;
+using Unite.UI.ControllerNavigation;
 using Unite.UI.PlayerProfile;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -30,6 +31,17 @@ public sealed class OpenWorldTrainerMenu : MonoBehaviour
         if (closeButton != null) closeButton.onClick.AddListener(Close);
         if (privateChat != null) privateChat.onClick.AddListener(OpenPrivateChat);
         if (viewProfileButton != null) viewProfileButton.onClick.AddListener(OpenPlayerProfile);
+
+        if (panel != null && panel.GetComponent<ControllerMenuScope>() == null)
+        {
+            var scope = panel.AddComponent<ControllerMenuScope>();
+            scope.Configure(
+                name: "OpenWorldTrainerMenu",
+                scopePriority: 15,
+                defaultFocus: viewProfileButton != null ? (Selectable)viewProfileButton : privateChat,
+                cancelButton: closeButton,
+                cancelLabel: "Close");
+        }
     }
 
     public void Open(OpenWorldTrainerAvatar player)
@@ -193,25 +205,24 @@ public sealed class OpenWorldTrainerMenu : MonoBehaviour
             return;
         }
 
-        bool cancelPressed =
-            (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) ||
-            (Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame);
-
-        if (!cancelPressed) return;
+        bool keyboardEscape = Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
+        bool gamepadCancel = ControllerInputResolver.WasButtonPressedThisFrame(ControllerPromptButton.Cancel);
+        if (!keyboardEscape && !gamepadCancel) return;
 
         if (IsProfileMenuOpen)
         {
-            if (playerProfileMenu.HasOpenMatchDetailOverlay)
+            if (playerProfileMenu.TryHandleBack())
             {
-                playerProfileMenu.CloseMatchDetailOverlays();
+                if (gamepadCancel) ControllerInputResolver.ConsumeButton(ControllerPromptButton.Cancel);
+                return;
             }
-            else
-            {
-                HandleProfileMenuBack();
-            }
+
+            if (gamepadCancel) ControllerInputResolver.ConsumeButton(ControllerPromptButton.Cancel);
+            HandleProfileMenuBack();
             return;
         }
 
+        if (gamepadCancel) ControllerInputResolver.ConsumeButton(ControllerPromptButton.Cancel);
         Close();
     }
 

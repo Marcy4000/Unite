@@ -11,6 +11,7 @@ using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using Unite.UI.ControllerNavigation;
 
 public enum DraftPhase : byte { Banning, Picking, Preparation, Starting, Waiting }
 
@@ -79,6 +80,7 @@ public partial class DraftSelectController : NetworkBehaviour
         orangeTeamPlayers = LobbyController.Instance.GetTeamPlayers(Team.Orange).ToList();
 
         InitializeUI();
+        ConfigureControllerScope();
 
         // Listen for network value changes
         currentDraftPhase.OnValueChanged += OnDraftPhaseChanged;
@@ -1087,5 +1089,35 @@ public partial class DraftSelectController : NetworkBehaviour
         yield return new WaitForSeconds(10f);
 
         banRequestButton.interactable = true;
+    }
+
+    private void ConfigureControllerScope()
+    {
+        var host = background != null ? background : gameObject;
+        var scope = host.GetComponent<ControllerMenuScope>();
+        if (scope == null)
+        {
+            scope = host.AddComponent<ControllerMenuScope>();
+            scope.Configure(name: "DraftSelect", scopePriority: 0, showCancel: false, handleCancel: false);
+        }
+
+        if (scope.ShouldUseCodeFallbackActions())
+        {
+            scope.SetRuntimeButtonAction(ControllerPromptButton.Plus, "Confirm", confirmButton, promptOrder: 15);
+            scope.SetRuntimeButtonAction(ControllerPromptButton.ActionX, "Battle Prep", battlePrepButton, promptOrder: 30);
+            scope.SetRuntimeButtonAction(ControllerPromptButton.ActionY, "Switch", switchButton, promptOrder: 40);
+            scope.SetRuntimeButtonAction(ControllerPromptButton.RightBumper, "Recommend Ban", banRequestButton, promptOrder: 45);
+        }
+
+        var lanePicker = FindFirstObjectByType<LanePickerUI>(FindObjectsInactive.Include);
+        if (lanePicker != null)
+        {
+            if (scope.ShouldUseCodeFallbackActions())
+            {
+                scope.SetRuntimeAction(ControllerPromptButton.Minus, "Choose Path", () => lanePicker.Open(),
+                    () => lanePicker.CanOpenPicker, promptOrder: 50);
+            }
+            lanePicker.RegisterOpenButtonsAsControllerOnly(scope);
+        }
     }
 }

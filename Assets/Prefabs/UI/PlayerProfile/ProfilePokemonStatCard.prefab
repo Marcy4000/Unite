@@ -377,6 +377,8 @@ GameObject:
   - component: {fileID: 3918282840703269853}
   - component: {fileID: 4880206980720648683}
   - component: {fileID: 5630929202603225292}
+  - component: {fileID: 7115700171345443934}
+  - component: {fileID: 2517312881399199208}
   m_Layer: 5
   m_Name: ProfilePokemonStatCard
   m_TagString: Untagged
@@ -475,6 +477,93 @@ MonoBehaviour:
   pokemonNameText: {fileID: 6716409402812942070}
   totalBattlesValueText: {fileID: 4206613335874594879}
   winRateValueText: {fileID: 4087086782650883217}
+--- !u!114 &7115700171345443934
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3638066621346324525}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a98125502f715b4b83cfb77b434e436, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Selectable
+  m_Navigation:
+    m_Mode: 3
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 0
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
+    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 3918282840703269853}
+--- !u!114 &2517312881399199208
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3638066621346324525}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f4a198e438518e7eae24d019f420800, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Unite.UI.ControllerNavigation.ControllerFocusTarget
+  frameStyle: 1
+  customFrameSprite: {fileID: 0}
+  overrideFrameColor: 0
+  frameColor: {r: 1, g: 1, b: 1, a: 1}
+  overrideFrameImageType: 0
+  frameImageType: 1
+  overridePixelsPerUnitMultiplier: 0
+  framePixelsPerUnitMultiplier: 1
+  customFrameMaterial: {fileID: 0}
+  customTargetRect: {fileID: 0}
+  framePadding: {x: 4, y: 4, z: 4, w: 4}
+  frameOffset: {x: 0, y: 0}
+  showArrow: 1
+  customArrowSprite: {fileID: 0}
+  overrideArrowColor: 0
+  arrowColor: {r: 1, g: 1, b: 1, a: 1}
+  overrideArrowSize: 0
+  arrowSize: {x: 36, y: 36}
+  arrowSide: 0
+  overrideArrowGap: 0
+  arrowBaseGap: 6
+  arrowOffset: {x: 0, y: 0}
+  overrideArrowWave: 0
+  arrowWaveAmplitude: 6
+  arrowWaveHalfPeriod: 0.45
+  overrideConfirmLabel: 0
+  confirmLabel: OK
+  hideConfirmPrompt: 1
+  itemActions: []
+  overrideNavigation: 0
+  selectOnUp: {fileID: 0}
+  selectOnDown: {fileID: 0}
+  selectOnLeft: {fileID: 0}
+  selectOnRight: {fileID: 0}
 --- !u!1 &3884402139319152041
 GameObject:
   m_ObjectHideFlags: 0

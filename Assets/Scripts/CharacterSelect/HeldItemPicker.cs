@@ -1,4 +1,5 @@
 using TMPro;
+using Unite.UI.ControllerNavigation;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,7 +15,34 @@ public class HeldItemPicker : MonoBehaviour
 
     [SerializeField] private HeldItemsWarning heldItemsWarning;
 
+    private ControllerNavigationGroup itemsGroup;
+
     public System.Action<HeldItemInfo> OnItemPicked;
+
+    public Selectable GetFirstNavigableSelectable()
+    {
+        var first = itemsGroup != null ? itemsGroup.GetFirstInteractable() : null;
+        if (first != null) return first;
+        return categoryDropdown != null && categoryDropdown.gameObject.activeInHierarchy ? categoryDropdown : null;
+    }
+
+    private void Awake()
+    {
+        if (iconHolder != null)
+        {
+            itemsGroup = iconHolder.GetComponent<ControllerNavigationGroup>();
+            if (itemsGroup == null)
+            {
+                itemsGroup = iconHolder.gameObject.AddComponent<ControllerNavigationGroup>();
+                itemsGroup.Configure(ControllerNavigationGroupLayout.Grid);
+            }
+
+            var currentMenu = transform.parent != null ? transform.parent.GetComponentInChildren<CurrentItemsMenu>(true) : null;
+            itemsGroup.SetDynamicEscapeProviders(
+                up: () => categoryDropdown != null && categoryDropdown.gameObject.activeInHierarchy ? categoryDropdown : null,
+                left: () => currentMenu != null ? currentMenu.GetFirstSlotSelectable() : null);
+        }
+    }
 
     public void InitializeIcons(HeldItemInfo selectedItem)
     {
@@ -62,6 +90,9 @@ public class HeldItemPicker : MonoBehaviour
                 itemIcon.Toggle.isOn = true;
             }
         }
+
+        itemsGroup?.MarkDirty();
+        ControllerNavigationManager.Instance?.RequestFocusRefresh();
     }
 
     private void OnActiveToggleChanged(bool value)

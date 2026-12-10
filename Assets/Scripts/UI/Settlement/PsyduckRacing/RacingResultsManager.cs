@@ -5,6 +5,7 @@ using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Unite.UI.ControllerNavigation;
 
 public class RacingResultsManager : MonoBehaviour
 {
@@ -62,7 +63,60 @@ public class RacingResultsManager : MonoBehaviour
 
         LoadingScreen.Instance.HideGenericLoadingScreen();
 
+        ConfigureControllerScope();
         StartCoroutine(DoResultAnimation());
+    }
+
+    private void ConfigureControllerScope()
+    {
+        var host = returnLobbyButton != null && returnLobbyButton.transform.parent != null && returnLobbyButton.transform.parent.parent != null
+            ? returnLobbyButton.transform.parent.parent.gameObject
+            : gameObject;
+
+        var scope = host.GetComponent<ControllerMenuScope>();
+        if (scope == null)
+        {
+            scope = host.AddComponent<ControllerMenuScope>();
+            scope.Configure(name: "RacingResults", scopePriority: 0, defaultFocus: returnLobbyButton, showCancel: false, handleCancel: false);
+        }
+
+        var battleDataBtn = host.transform.Find("BattleData")?.GetComponent<Button>();
+
+        if (returnLobbyButton != null)
+        {
+            returnLobbyButton.navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnLeft = returnMainMenu,
+                selectOnRight = returnMainMenu,
+                selectOnUp = battleDataBtn,
+                selectOnDown = returnMainMenu
+            };
+        }
+
+        if (returnMainMenu != null)
+        {
+            returnMainMenu.navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnLeft = returnLobbyButton,
+                selectOnRight = returnLobbyButton,
+                selectOnUp = battleDataBtn,
+                selectOnDown = returnLobbyButton
+            };
+        }
+
+        if (battleDataBtn != null)
+        {
+            var fallback = returnLobbyButton != null ? returnLobbyButton : returnMainMenu;
+            battleDataBtn.navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnDown = fallback,
+                selectOnLeft = fallback,
+                selectOnRight = returnMainMenu != null ? returnMainMenu : fallback
+            };
+        }
     }
 
     private string GetOrdinalSuffix(int number)

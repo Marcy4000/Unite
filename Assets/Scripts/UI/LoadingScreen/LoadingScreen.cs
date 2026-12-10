@@ -28,6 +28,11 @@ public class LoadingScreen : MonoBehaviour
     private bool selectionTransitionActive;
     private bool selectionScreenReady;
 
+    public bool IsBlockingInput =>
+        (loadingScreen != null && loadingScreen.activeInHierarchy) ||
+        (holder != null && holder.activeInHierarchy) ||
+        selectionTransitionActive;
+
     private void Awake()
     {
         if (Instance != null)

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Unite.Multiplayer;
+using Unite.UI.ControllerNavigation;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -23,6 +24,45 @@ public class LanePickerUI : MonoBehaviour
     private readonly HashSet<Button> subscribedOpenButtons = new HashSet<Button>();
     private LaneSelectionNetwork selection;
     private LobbyController lobby;
+    private ControllerNavigationGroup optionsGroup;
+
+    public bool IsExpanded => expandedRoot != null && expandedRoot.activeInHierarchy;
+    public bool CanOpenPicker => selection != null && selection.CanSelect && !IsExpanded;
+
+    public void RegisterOpenButtonsAsControllerOnly(ControllerMenuScope scope)
+    {
+        if (scope == null) return;
+        scope.RegisterControllerOnlySelectable(openButton);
+        if (additionalOpenButtons != null)
+        {
+            scope.RegisterControllerOnlySelectables(additionalOpenButtons);
+        }
+    }
+
+    private void Awake()
+    {
+        if (expandedRoot != null && expandedRoot.GetComponent<ControllerMenuScope>() == null)
+        {
+            var scope = expandedRoot.AddComponent<ControllerMenuScope>();
+            scope.Configure(name: "LanePicker", scopePriority: 25, cancelButton: closeButton, cancelLabel: "Close");
+            scope.SetRuntimeCancelHandler(() =>
+            {
+                if (!IsExpanded) return false;
+                Close();
+                return true;
+            }, () => IsExpanded, "Close");
+        }
+
+        if (optionsHolder != null)
+        {
+            optionsGroup = optionsHolder.GetComponent<ControllerNavigationGroup>();
+            if (optionsGroup == null)
+            {
+                optionsGroup = optionsHolder.gameObject.AddComponent<ControllerNavigationGroup>();
+                optionsGroup.Configure(ControllerNavigationGroupLayout.VerticalList, wrapH: false, wrapV: true);
+            }
+        }
+    }
 
     public void Initialize(LaneSelectionNetwork state, int teamCapacity)
     {
@@ -54,6 +94,7 @@ public class LanePickerUI : MonoBehaviour
         closeButton.onClick.AddListener(Close);
         Subscribe();
         Refresh();
+        optionsGroup?.MarkDirty();
     }
 
     private void OnEnable()

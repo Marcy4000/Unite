@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using TMPro;
+using Unite.UI.ControllerNavigation;
 using UnityEngine;
 using UnityEngine.UI;
 using JSAM;
@@ -47,6 +48,40 @@ public partial class SettingsManager : MonoBehaviour
     public bool IsMenuOpen => (settingsPanel != null && settingsPanel.activeInHierarchy) ||
         (creditsPanel != null && creditsPanel.activeInHierarchy) ||
         (keybindsPanel != null && keybindsPanel.activeInHierarchy);
+
+    public Transform ActiveOverlayRoot
+    {
+        get
+        {
+            if (keybindsPanel != null && keybindsPanel.activeInHierarchy) return keybindsPanel.transform;
+            if (creditsPanel != null && creditsPanel.activeInHierarchy) return creditsPanel.transform;
+            if (settingsPanel != null && settingsPanel.activeInHierarchy) return settingsPanel.transform;
+            return null;
+        }
+    }
+
+    public bool TryHandleBack()
+    {
+        if (keybindsPanel != null && keybindsPanel.activeInHierarchy)
+        {
+            CloseKeybinds();
+            return true;
+        }
+
+        if (creditsPanel != null && creditsPanel.activeInHierarchy)
+        {
+            CloseCredits();
+            return true;
+        }
+
+        if (settingsPanel != null && settingsPanel.activeInHierarchy)
+        {
+            CloseSettings();
+            return true;
+        }
+
+        return false;
+    }
 
     private void Awake()
     {
@@ -115,6 +150,62 @@ public partial class SettingsManager : MonoBehaviour
         CloseSettings();
         CloseCredits();
         CloseKeybinds();
+        ConfigureControllerScopes();
+    }
+
+    private void ConfigureControllerScopes()
+    {
+        if (settingsPanel != null)
+        {
+            var closeBtn = settingsPanel.transform.Find("Background/TopBarHolder/Close")?.GetComponent<Button>();
+            var confirmBtn = settingsPanel.transform.Find("Background/BottomBar/ConfirmButton")?.GetComponent<Button>();
+            var scope = settingsPanel.GetComponent<ControllerMenuScope>();
+            if (scope == null)
+            {
+                scope = settingsPanel.AddComponent<ControllerMenuScope>();
+                scope.Configure(name: "Settings", scopePriority: 100, cancelButton: closeBtn, cancelLabel: "Back");
+            }
+            scope.SetRuntimeCancelHandler(TryHandleBack, () => settingsPanel.activeInHierarchy, "Back");
+            scope.RegisterControllerOnlySelectable(closeBtn);
+            scope.RegisterControllerOnlySelectable(confirmBtn);
+        }
+
+        if (creditsPanel != null)
+        {
+            var closeBtn = creditsPanel.transform.Find("Background/TopBarHolder/Close")?.GetComponent<Button>();
+            var creditsScroll = creditsPanel.GetComponentInChildren<ScrollRect>(true);
+            var scope = creditsPanel.GetComponent<ControllerMenuScope>();
+            if (scope == null)
+            {
+                scope = creditsPanel.AddComponent<ControllerMenuScope>();
+                scope.Configure(
+                    name: "Credits",
+                    scopePriority: 110,
+                    cancelButton: closeBtn,
+                    cancelLabel: "Back",
+                    leftStickScroll: true,
+                    scrollRect: creditsScroll);
+            }
+            else
+            {
+                scope.SetLeftStickScroll(true, creditsScroll);
+            }
+            scope.SetRuntimeCancelHandler(TryHandleBack, () => creditsPanel.activeInHierarchy, "Back");
+            scope.RegisterControllerOnlySelectable(closeBtn);
+        }
+
+        if (keybindsPanel != null)
+        {
+            var closeBtn = keybindsPanel.transform.Find("Background/TopBarHolder/Close")?.GetComponent<Button>();
+            var scope = keybindsPanel.GetComponent<ControllerMenuScope>();
+            if (scope == null)
+            {
+                scope = keybindsPanel.AddComponent<ControllerMenuScope>();
+                scope.Configure(name: "Keybinds", scopePriority: 110, cancelButton: closeBtn, cancelLabel: "Back");
+            }
+            scope.SetRuntimeCancelHandler(TryHandleBack, () => keybindsPanel.activeInHierarchy, "Back");
+            scope.RegisterControllerOnlySelectable(closeBtn);
+        }
     }
 
     private void InitializeOpenWorldLobbyToggle()
@@ -170,6 +261,7 @@ public partial class SettingsManager : MonoBehaviour
     {
         settingsPanel.SetActive(false);
         CloseCredits();
+        CloseKeybinds();
     }
 
     public void OpenCredits()

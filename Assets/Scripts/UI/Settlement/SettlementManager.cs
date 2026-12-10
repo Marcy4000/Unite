@@ -7,6 +7,7 @@ using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.UI;
 using DG.Tweening;
 using System.Linq;
+using Unite.UI.ControllerNavigation;
 
 public class SettlementManager : MonoBehaviour
 {
@@ -76,7 +77,100 @@ public class SettlementManager : MonoBehaviour
 
         LoadingScreen.Instance.HideGenericLoadingScreen();
 
+        ConfigureControllerScope();
         ShowScore();
+    }
+
+    private void ConfigureControllerScope()
+    {
+        if (mainUI != null)
+        {
+            var mainScope = mainUI.GetComponent<ControllerMenuScope>();
+            if (mainScope == null)
+            {
+                mainScope = mainUI.AddComponent<ControllerMenuScope>();
+                var continueBtn = continueButton != null ? continueButton.GetComponent<Selectable>() : null;
+                mainScope.Configure(name: "GameResultsMain", scopePriority: 0, defaultFocus: continueBtn, showCancel: false, handleCancel: false);
+            }
+
+            var mainBattleDataBtn = mainUI.transform.Find("BattleData")?.GetComponent<Button>();
+            var mainContinueBtn = continueButton != null ? continueButton.GetComponent<Button>() : null;
+            if (mainBattleDataBtn != null && mainContinueBtn != null)
+            {
+                var cNav = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnUp = mainBattleDataBtn,
+                    selectOnLeft = mainBattleDataBtn,
+                    selectOnRight = mainBattleDataBtn
+                };
+                mainContinueBtn.navigation = cNav;
+
+                var bNav = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnDown = mainContinueBtn,
+                    selectOnLeft = mainContinueBtn,
+                    selectOnRight = mainContinueBtn
+                };
+                mainBattleDataBtn.navigation = bNav;
+            }
+        }
+
+        if (teamPlayersMenu != null)
+        {
+            var teamScope = teamPlayersMenu.GetComponent<ControllerMenuScope>();
+            if (teamScope == null)
+            {
+                teamScope = teamPlayersMenu.gameObject.AddComponent<ControllerMenuScope>();
+                teamScope.Configure(name: "GameResultsTeam", scopePriority: 0, defaultFocus: returnLobbyButton, showCancel: false, handleCancel: false);
+            }
+
+            var teamBattleDataBtn = teamPlayersMenu.transform.Find("BattleData")?.GetComponent<Button>();
+            WireResultsActionButtons(returnLobbyButton, returnMainMenu, teamBattleDataBtn);
+        }
+    }
+
+    private static void WireResultsActionButtons(Button returnLobby, Button mainMenu, Button battleData)
+    {
+        if (returnLobby != null)
+        {
+            var nav = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnLeft = mainMenu,
+                selectOnRight = mainMenu,
+                selectOnUp = battleData,
+                selectOnDown = mainMenu
+            };
+            returnLobby.navigation = nav;
+        }
+
+        if (mainMenu != null)
+        {
+            var nav = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnLeft = returnLobby,
+                selectOnRight = returnLobby,
+                selectOnUp = battleData,
+                selectOnDown = returnLobby
+            };
+            mainMenu.navigation = nav;
+        }
+
+        if (battleData != null)
+        {
+            var fallback = returnLobby != null ? returnLobby : mainMenu;
+            var nav = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnDown = fallback,
+                selectOnLeft = fallback,
+                selectOnRight = mainMenu != null ? mainMenu : fallback
+            };
+            battleData.navigation = nav;
+        }
     }
 
     private IEnumerator InitializeScoreboards()

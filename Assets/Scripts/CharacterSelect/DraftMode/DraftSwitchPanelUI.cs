@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
+using Unite.UI.ControllerNavigation;
 using Player = Unite.Multiplayer.GameSessionPlayer;
 using UnityEngine;
 using UnityEngine.UI;
@@ -27,6 +28,17 @@ public class DraftSwitchPanelUI : MonoBehaviour
         confirmButton.onClick.AddListener(() => OnConfirm?.Invoke());
         rejectButton.onClick.AddListener(() => OnReject?.Invoke());
 
+        if (switchPanel != null && switchPanel.GetComponent<ControllerMenuScope>() == null)
+        {
+            var scope = switchPanel.AddComponent<ControllerMenuScope>();
+            scope.Configure(
+                name: "DraftSwitchOffer",
+                scopePriority: 25,
+                defaultFocus: confirmButton,
+                cancelButton: rejectButton,
+                cancelLabel: "Decline");
+        }
+
         HideSwitchPanel();
     }
 
@@ -48,6 +60,7 @@ public class DraftSwitchPanelUI : MonoBehaviour
         switchPanel.SetActive(true);
 
         confirmButton.gameObject.SetActive(allowAccept);
+        ControllerNavigationManager.Instance?.RequestFocusRefresh();
 
         countdownCoroutine = StartCoroutine(Countdown());
     }
@@ -56,6 +69,7 @@ public class DraftSwitchPanelUI : MonoBehaviour
     {
         switchPanel.SetActive(false);
         StopAllCoroutines();
+        ControllerNavigationManager.Instance?.RequestFocusRefresh();
     }
 
     private IEnumerator Countdown()

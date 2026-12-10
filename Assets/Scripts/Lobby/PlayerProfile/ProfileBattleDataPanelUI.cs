@@ -3,12 +3,15 @@ using System.Collections.Generic;
 using JSAM;
 using TMPro;
 using Unite.Statistics;
+using Unite.UI.ControllerNavigation;
+using Unite.UI.LobbyNavigation;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Unite.UI.PlayerProfile
 {
-    public class ProfileBattleDataPanelUI : MonoBehaviour
+    public class ProfileBattleDataPanelUI : MonoBehaviour, ILobbyBackHandler, IControllerActionProvider
     {
         [Serializable]
         public struct FilterOptionBinding
@@ -51,6 +54,9 @@ namespace Unite.UI.PlayerProfile
         private BattleDataFilterKind activeFilter = BattleDataFilterKind.All;
         private CareerStatisticsData currentData;
         private ProfileMatchHistoryItemUI selectedRow;
+        private ControllerNavigationGroup matchListGroup;
+        private ControllerMenuScope filterPopupScope;
+        private Selectable sidebarEscapeTarget;
         private bool wired;
 
         /// <summary>
@@ -61,6 +67,71 @@ namespace Unite.UI.PlayerProfile
 
         public MatchHistoryEntry SelectedMatch => selectedRow != null ? selectedRow.Entry : null;
         public BattleDataFilterKind ActiveFilter => activeFilter;
+        public bool IsFilterPopupOpen => filterPopupRoot != null && filterPopupRoot.activeInHierarchy;
+        public Transform FilterPopupFocusRoot => IsFilterPopupOpen ? filterPopupRoot.transform : null;
+
+        public void SetSidebarEscapeTarget(Selectable sidebarTab)
+        {
+            sidebarEscapeTarget = sidebarTab;
+            if (matchListGroup != null)
+            {
+                matchListGroup.SetEscapeTargets(left: sidebarEscapeTarget);
+            }
+        }
+
+        public Selectable GetPrimaryContentSelectable()
+        {
+            if (selectedRow != null && selectedRow.gameObject.activeInHierarchy && selectedRow.Button != null)
+            {
+                return selectedRow.Button;
+            }
+
+            for (int i = 0; i < spawnedRows.Count; i++)
+            {
+                if (spawnedRows[i] != null && spawnedRows[i].gameObject.activeInHierarchy && spawnedRows[i].Button != null)
+                {
+                    return spawnedRows[i].Button;
+                }
+            }
+
+            return null;
+        }
+
+        public bool TryHandleBack()
+        {
+            if (!IsFilterPopupOpen) return false;
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.PlaySound(DefaultAudioSounds.Home_ui_back_01);
+            }
+            CloseFilterPopup();
+            return true;
+        }
+
+        public void CollectControllerPrompts(List<ControllerPromptEntry> prompts, GameObject selectedObject)
+        {
+            var parentScope = GetComponentInParent<ControllerMenuScope>();
+            if (parentScope != null && !parentScope.ShouldUseCodeFallbackActions()) return;
+            if (IsFilterPopupOpen) return;
+            if (filterToggleButton != null && filterToggleButton.gameObject.activeInHierarchy && filterToggleButton.IsInteractable())
+            {
+                prompts.Add(new ControllerPromptEntry(ControllerPromptButton.ActionX, "Filter", 30));
+            }
+        }
+
+        public bool TryHandleControllerAction(ControllerPromptButton button, GameObject selectedObject)
+        {
+            var parentScope = GetComponentInParent<ControllerMenuScope>();
+            if (parentScope != null && !parentScope.ShouldUseCodeFallbackActions()) return false;
+            if (IsFilterPopupOpen) return false;
+            if (button == ControllerPromptButton.ActionX && filterToggleButton != null &&
+                filterToggleButton.gameObject.activeInHierarchy && filterToggleButton.IsInteractable())
+            {
+                ToggleFilterPopup();
+                return true;
+            }
+            return false;
+        }
 
         private void Awake()
         {
@@ -80,11 +151,39 @@ namespace Unite.UI.PlayerProfile
             if (filterToggleButton != null)
             {
                 filterToggleButton.onClick.AddListener(ToggleFilterPopup);
+                var filterNav = filterToggleButton.navigation;
+                filterNav.mode = Navigation.Mode.None;
+                filterToggleButton.navigation = filterNav;
+                GetComponentInParent<ControllerMenuScope>()?.RegisterControllerOnlySelectable(filterToggleButton);
             }
 
             if (filterPopupBackdrop != null)
             {
                 filterPopupBackdrop.onClick.AddListener(CloseFilterPopup);
+                var nav = filterPopupBackdrop.navigation;
+                nav.mode = Navigation.Mode.None;
+                filterPopupBackdrop.navigation = nav;
+            }
+
+            if (filterPopupRoot != null)
+            {
+                filterPopupScope = filterPopupRoot.GetComponent<ControllerMenuScope>();
+                if (filterPopupScope == null)
+                {
+                    filterPopupScope = filterPopupRoot.AddComponent<ControllerMenuScope>();
+                    filterPopupScope.Configure(
+                        name: "BattleDataFilterPopup",
+                        scopePriority: 20,
+                        cancelLabel: "Back",
+                        showCancel: true,
+                        handleCancel: true,
+                        rememberSelection: false,
+                        confine: true);
+                }
+
+                filterPopupScope.ExcludeFromAutoFocus(filterPopupBackdrop);
+                filterPopupScope.SetRuntimeCancelHandler(TryHandleBack, () => IsFilterPopupOpen, "Back");
+                filterPopupScope.SetDefaultSelectableProvider(GetActiveFilterButton);
             }
 
             if (filterOptions != null)
@@ -95,7 +194,27 @@ namespace Unite.UI.PlayerProfile
                     if (opt.button == null) continue;
                     var capturedKind = opt.filterKind;
                     opt.button.onClick.AddListener(() => SelectFilter(capturedKind));
+
+                    var focusTarget = opt.button.GetComponent<ControllerFocusTarget>();
+                    if (focusTarget == null)
+                    {
+                        focusTarget = opt.button.gameObject.AddComponent<ControllerFocusTarget>();
+                        focusTarget.ConfigureVisual(ControllerFocusFrameStyle.Pill, new Vector4(4f, 4f, 4f, 4f), true, ControllerArrowSide.Left);
+                    }
                 }
+
+                WireFilterOptionNavigation();
+            }
+
+            if (matchListContent != null)
+            {
+                matchListGroup = matchListContent.GetComponent<ControllerNavigationGroup>();
+                if (matchListGroup == null)
+                {
+                    matchListGroup = matchListContent.gameObject.AddComponent<ControllerNavigationGroup>();
+                    matchListGroup.Configure(ControllerNavigationGroupLayout.VerticalList, wrapH: false, wrapV: false);
+                }
+                matchListGroup.SetEscapeTargets(left: sidebarEscapeTarget);
             }
         }
 
@@ -150,6 +269,7 @@ namespace Unite.UI.PlayerProfile
             if (nextState)
             {
                 UpdateFilterVisuals();
+                ControllerNavigationManager.Instance?.RequestFocusRefresh();
             }
         }
 
@@ -158,6 +278,38 @@ namespace Unite.UI.PlayerProfile
             if (filterPopupRoot != null && filterPopupRoot.activeSelf)
             {
                 filterPopupRoot.SetActive(false);
+                ControllerNavigationManager.Instance?.RequestFocusRefresh();
+            }
+        }
+
+        private Selectable GetActiveFilterButton()
+        {
+            if (filterOptions == null) return null;
+            for (int i = 0; i < filterOptions.Length; i++)
+            {
+                if (filterOptions[i].filterKind == activeFilter && filterOptions[i].button != null)
+                {
+                    return filterOptions[i].button;
+                }
+            }
+
+            return filterOptions.Length > 0 ? filterOptions[0].button : null;
+        }
+
+        private void WireFilterOptionNavigation()
+        {
+            if (filterOptions == null || filterOptions.Length == 0) return;
+            for (int i = 0; i < filterOptions.Length; i++)
+            {
+                var btn = filterOptions[i].button;
+                if (btn == null) continue;
+                var nav = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnUp = filterOptions[(i - 1 + filterOptions.Length) % filterOptions.Length].button,
+                    selectOnDown = filterOptions[(i + 1) % filterOptions.Length].button
+                };
+                btn.navigation = nav;
             }
         }
 
@@ -177,11 +329,12 @@ namespace Unite.UI.PlayerProfile
                 if (opt.backgroundImage != null)
                     opt.backgroundImage.color = isSelected ? FilterSelectedBg : FilterNormalBg;
 
-                if (opt.selectedOutline != null)
-                    opt.selectedOutline.SetActive(isSelected);
+                // Shared ControllerFocusOverlay renders the scalable NS frame + DOTween arrow.
+                if (opt.selectedOutline != null && opt.selectedOutline.activeSelf)
+                    opt.selectedOutline.SetActive(false);
 
-                if (opt.pointerArrow != null)
-                    opt.pointerArrow.SetActive(isSelected);
+                if (opt.pointerArrow != null && opt.pointerArrow.activeSelf)
+                    opt.pointerArrow.SetActive(false);
 
                 if (opt.labelText != null)
                     opt.labelText.color = isSelected ? FilterSelectedText : Color.white;
@@ -262,7 +415,7 @@ namespace Unite.UI.PlayerProfile
                     spawnedRows.Add(row);
                 }
 
-                row.Bind(matches[i], (i % 2) == 1, HandleRowClicked);
+                row.Bind(matches[i], (i % 2) == 1, HandleRowClicked, HandleRowFocused);
             }
 
             for (int i = matches.Count; i < spawnedRows.Count; i++)
@@ -276,10 +429,27 @@ namespace Unite.UI.PlayerProfile
                 selectedRow.SetSelected(true);
             }
 
+            if (matchListGroup != null)
+            {
+                matchListGroup.SetEscapeTargets(left: sidebarEscapeTarget);
+                matchListGroup.RebuildNavigation();
+            }
+
             if (matchListScrollRect != null)
             {
                 matchListScrollRect.verticalNormalizedPosition = 1f;
             }
+        }
+
+        private void HandleRowFocused(ProfileMatchHistoryItemUI focusedRow)
+        {
+            if (focusedRow == null || selectedRow == focusedRow) return;
+            if (selectedRow != null)
+            {
+                selectedRow.SetSelected(false);
+            }
+            selectedRow = focusedRow;
+            selectedRow.SetSelected(true);
         }
 
         private void HandleRowClicked(ProfileMatchHistoryItemUI clickedRow)

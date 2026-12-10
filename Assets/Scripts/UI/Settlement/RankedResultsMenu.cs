@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using DG.Tweening;
 using JSAM;
+using Unite.UI.ControllerNavigation;
 
 public class RankedResultsMenu : MonoBehaviour
 {
@@ -52,6 +53,11 @@ public class RankedResultsMenu : MonoBehaviour
         
         if (rankedResultsUI != null)
         {
+            if (rankedResultsUI.GetComponent<ControllerMenuScope>() == null)
+            {
+                var scope = rankedResultsUI.AddComponent<ControllerMenuScope>();
+                scope.Configure(name: "RankedResults", scopePriority: 0, defaultFocus: continueButton, showCancel: false, handleCancel: false);
+            }
             rankedResultsUI.SetActive(false);
         }
     }

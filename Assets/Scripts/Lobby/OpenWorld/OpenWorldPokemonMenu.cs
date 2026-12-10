@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using TMPro;
+using Unite.UI.ControllerNavigation;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -31,6 +32,24 @@ public sealed class OpenWorldPokemonMenu : MonoBehaviour
 
     private void OnEnable()
     {
+        if (panel != null && panel.GetComponent<ControllerMenuScope>() == null)
+        {
+            var scope = panel.AddComponent<ControllerMenuScope>();
+            scope.Configure(name: "OpenWorldPokemonMenu", scopePriority: 15, cancelLabel: "Close");
+            scope.SetRuntimeCancelHandler(() =>
+            {
+                if (!panel.activeInHierarchy) return false;
+                Close();
+                return true;
+            }, () => panel.activeInHierarchy, "Close");
+        }
+
+        if (scroll != null && scroll.content != null && scroll.content.GetComponent<ControllerNavigationGroup>() == null)
+        {
+            var group = scroll.content.gameObject.AddComponent<ControllerNavigationGroup>();
+            group.Configure(ControllerNavigationGroupLayout.VerticalList);
+        }
+
         OpenWorldTrainerAvatar.LocalAvatarChanged += OnLocalAvatarChanged;
         OnLocalAvatarChanged(OpenWorldTrainerAvatar.LocalAvatar);
     }

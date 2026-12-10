@@ -858,7 +858,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -1020,7 +1020,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -3441,6 +3441,7 @@ GameObject:
   - component: {fileID: 726753242}
   - component: {fileID: 726753244}
   - component: {fileID: 726753243}
+  - component: {fileID: 726753245}
   m_Layer: 5
   m_Name: Background
   m_TagString: Untagged
@@ -3505,6 +3506,94 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 726753241}
   m_CullTransparentMesh: 1
+--- !u!114 &726753245
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 726753241}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5493b485b7c97907f9fd38e65264af34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Unite.UI.ControllerNavigation.ControllerMenuScope
+  scopeName: DraftSelect
+  priority: 0
+  focusRootOverride: {fileID: 0}
+  defaultSelected: {fileID: 0}
+  rememberLastSelection: 1
+  autoFocusOnEnable: 1
+  confineNavigationToScope: 1
+  autoScrollIntoView: 1
+  allowRightStickScroll: 1
+  allowLeftStickScroll: 0
+  primaryScrollRect: {fileID: 0}
+  excludedFromAutoFocus: []
+  excludeShortcutButtonsFromNavigation: 1
+  controllerActionOnlySelectables: []
+  showConfirmPrompt: 1
+  defaultConfirmLabel: OK
+  handleCancelButton: 0
+  showCancelPrompt: 0
+  cancelPromptLabel: Back
+  cancelTargetButton: {fileID: 0}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls: []
+  useCodeFallbackActions: 0
+  menuActions:
+  - button: 8
+    promptLabel: Confirm
+    enabled: 1
+    showInPromptBar: 1
+    playConfirmSound: 0
+    promptOrder: 15
+    targetButton: {fileID: 496499422}
+    onTriggered:
+      m_PersistentCalls:
+        m_Calls: []
+  - button: 2
+    promptLabel: Battle Prep
+    enabled: 1
+    showInPromptBar: 1
+    playConfirmSound: 0
+    promptOrder: 30
+    targetButton: {fileID: 605514045}
+    onTriggered:
+      m_PersistentCalls:
+        m_Calls: []
+  - button: 3
+    promptLabel: Switch
+    enabled: 1
+    showInPromptBar: 1
+    playConfirmSound: 0
+    promptOrder: 40
+    targetButton: {fileID: 1070496951}
+    onTriggered:
+      m_PersistentCalls:
+        m_Calls: []
+  - button: 5
+    promptLabel: Recommend Ban
+    enabled: 1
+    showInPromptBar: 1
+    playConfirmSound: 0
+    promptOrder: 45
+    targetButton: {fileID: 325625969}
+    onTriggered:
+      m_PersistentCalls:
+        m_Calls: []
+  - button: 9
+    promptLabel: Choose Path
+    enabled: 1
+    showInPromptBar: 1
+    playConfirmSound: 0
+    promptOrder: 50
+    targetButton: {fileID: 1725543474}
+    onTriggered:
+      m_PersistentCalls:
+        m_Calls: []
+  customNavigationLinks: []
 --- !u!1 &764707258
 GameObject:
   m_ObjectHideFlags: 0
@@ -4923,7 +5012,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -8836,6 +8925,18 @@ RectTransform:
     type: 3}
   m_PrefabInstance: {fileID: 1725543471}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1725543474 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4673832979098263883, guid: bdcd5ccecdb0b5f2caca1ef975899134,
+    type: 3}
+  m_PrefabInstance: {fileID: 1725543471}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1 &1737855875
 GameObject:
   m_ObjectHideFlags: 0

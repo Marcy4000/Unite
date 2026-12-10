@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unite.UI.ControllerNavigation;
 using UnityEngine;
 
 public class CharacterSelectorUI : MonoBehaviour
@@ -22,6 +23,18 @@ public class CharacterSelectorUI : MonoBehaviour
             characterSelectIcons.Add(characterIcon.GetComponent<CharacterSelectIcon>());
         }
 
+        if (characterSpawnPoint != null)
+        {
+            var group = characterSpawnPoint.GetComponent<ControllerNavigationGroup>();
+            if (group == null)
+            {
+                group = characterSpawnPoint.gameObject.AddComponent<ControllerNavigationGroup>();
+                group.Configure(ControllerNavigationGroupLayout.Grid);
+            }
+            group.MarkDirty();
+        }
+
+        ControllerNavigationManager.Instance?.RequestFocusRefresh();
         return characterSelectIcons;
     }
 }

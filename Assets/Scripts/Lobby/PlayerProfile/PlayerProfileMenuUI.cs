@@ -1,12 +1,16 @@
 using System;
+using System.Collections.Generic;
 using JSAM;
 using Unite.Statistics;
+using Unite.UI.ControllerNavigation;
+using Unite.UI.LobbyNavigation;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Unite.UI.PlayerProfile
 {
-    public class PlayerProfileMenuUI : MonoBehaviour
+    public class PlayerProfileMenuUI : MonoBehaviour, ILobbyBackHandler, ILobbyFocusProvider, IControllerActionProvider
     {
         public const int TabProfile = 0;
         public const int TabBattleData = 1;
@@ -36,6 +40,7 @@ namespace Unite.UI.PlayerProfile
         private bool subscribedToLocalStats;
         private PlayerProfileViewData activeData;
         private Action onBackOverride;
+        private ControllerMenuScope profileScope;
 
         public ProfileOverviewPanelUI OverviewPanel => overviewPanel;
         public ProfileBattleDataPanelUI BattleDataPanel => battleDataPanel;
@@ -95,15 +100,47 @@ namespace Unite.UI.PlayerProfile
                 backButton.onClick.AddListener(HandleBackClicked);
             }
 
+            profileScope = GetComponent<ControllerMenuScope>();
+            if (profileScope == null)
+            {
+                profileScope = gameObject.AddComponent<ControllerMenuScope>();
+                profileScope.Configure(
+                    name: "PlayerProfile",
+                    scopePriority: 15,
+                    cancelButton: backButton,
+                    cancelLabel: "Back",
+                    showCancel: true,
+                    handleCancel: true,
+                    rememberSelection: true,
+                    confine: true);
+            }
+
+            if (matchBattleInfoUI != null && matchBattleInfoUI.GetComponent<ControllerMenuScope>() == null)
+            {
+                var detailScope = matchBattleInfoUI.gameObject.AddComponent<ControllerMenuScope>();
+                detailScope.Configure(name: "MatchBattleDetail", scopePriority: 30, cancelLabel: "Back");
+                detailScope.SetRuntimeCancelHandler(TryHandleBack, () => HasOpenMatchDetailOverlay, "Back");
+            }
+
+            if (matchRacingInfoUI != null && matchRacingInfoUI.GetComponent<ControllerMenuScope>() == null)
+            {
+                var racingScope = matchRacingInfoUI.gameObject.AddComponent<ControllerMenuScope>();
+                racingScope.Configure(name: "MatchRacingDetail", scopePriority: 30, cancelLabel: "Back");
+                racingScope.SetRuntimeCancelHandler(TryHandleBack, () => HasOpenMatchDetailOverlay, "Back");
+            }
+
             if (overviewPanel != null)
             {
                 overviewPanel.BindEditAction(HandleEditCardClicked);
+                profileScope.RegisterControllerOnlySelectable(overviewPanel.EditCardButton);
             }
 
             if (battleDataPanel != null)
             {
                 battleDataPanel.OnMatchSelected += HandleMatchSelected;
             }
+
+            profileScope.RegisterControllerOnlySelectable(backButton);
 
             if (tabButtons != null)
             {
@@ -118,6 +155,13 @@ namespace Unite.UI.PlayerProfile
                     }
 
                     int capturedIndex = i;
+                    tab.BindFocusHandler(() =>
+                    {
+                        if (currentTabIndex != capturedIndex)
+                        {
+                            SelectTab(capturedIndex, playSound: true);
+                        }
+                    });
                     tab.Toggle.onValueChanged.AddListener(isOn =>
                     {
                         if (isOn)
@@ -130,6 +174,8 @@ namespace Unite.UI.PlayerProfile
                         }
                     });
                 }
+
+                WireSidebarTabNavigation();
             }
         }
 
@@ -231,6 +277,116 @@ namespace Unite.UI.PlayerProfile
                 mostPickedPanel.gameObject.SetActive(active);
                 if (active) mostPickedPanel.Refresh(data.CareerData);
             }
+
+            RefreshDirectionalFlow();
+        }
+
+        private void WireSidebarTabNavigation()
+        {
+            if (tabButtons == null || tabButtons.Length == 0) return;
+
+            for (int i = 0; i < tabButtons.Length; i++)
+            {
+                var tab = tabButtons[i];
+                if (tab == null || tab.Toggle == null) continue;
+
+                var nav = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnUp = i > 0 ? tabButtons[i - 1]?.Toggle : tabButtons[tabButtons.Length - 1]?.Toggle,
+                    selectOnDown = i < tabButtons.Length - 1 ? tabButtons[i + 1]?.Toggle : tabButtons[0]?.Toggle
+                };
+                tab.Toggle.navigation = nav;
+            }
+        }
+
+        private void RefreshDirectionalFlow()
+        {
+            Selectable activeTabToggle = GetActiveTabToggle();
+            Selectable contentEntry = GetActiveTabContentSelectable();
+
+            if (tabButtons != null)
+            {
+                for (int i = 0; i < tabButtons.Length; i++)
+                {
+                    if (tabButtons[i]?.Toggle == null) continue;
+                    var nav = tabButtons[i].Toggle.navigation;
+                    nav.mode = Navigation.Mode.Explicit;
+                    nav.selectOnRight = contentEntry;
+                    tabButtons[i].Toggle.navigation = nav;
+                }
+            }
+
+            if (battleDataPanel != null)
+            {
+                battleDataPanel.SetSidebarEscapeTarget(activeTabToggle);
+            }
+
+            if (mostPickedPanel != null)
+            {
+                mostPickedPanel.SetSidebarEscapeTarget(activeTabToggle);
+            }
+        }
+
+        private Selectable GetActiveTabToggle()
+        {
+            if (tabButtons != null && currentTabIndex >= 0 && currentTabIndex < tabButtons.Length)
+            {
+                return tabButtons[currentTabIndex]?.Toggle;
+            }
+            return null;
+        }
+
+        private Selectable GetActiveTabContentSelectable()
+        {
+            switch (currentTabIndex)
+            {
+                case TabProfile:
+                    return null; // Edit Card is triggered via Y shortcut (no redundant stick navigation).
+                case TabBattleData:
+                    return battleDataPanel != null ? battleDataPanel.GetPrimaryContentSelectable() : null;
+                case TabMostPicked:
+                    return mostPickedPanel != null ? mostPickedPanel.GetPrimaryContentSelectable() : null;
+                default:
+                    return null;
+            }
+        }
+
+        public void CollectControllerPrompts(List<ControllerPromptEntry> prompts, GameObject selectedObject)
+        {
+            if (profileScope != null && !profileScope.ShouldUseCodeFallbackActions()) return;
+            if (HasOpenMatchDetailOverlay) return;
+            if (battleDataPanel != null && battleDataPanel.IsFilterPopupOpen) return;
+
+            if (currentTabIndex == TabProfile && overviewPanel != null && overviewPanel.CanEditCard)
+            {
+                prompts.Add(new ControllerPromptEntry(ControllerPromptButton.ActionY, "Edit Card", 25));
+            }
+        }
+
+        public bool TryHandleControllerAction(ControllerPromptButton button, GameObject selectedObject)
+        {
+            if (profileScope != null && !profileScope.ShouldUseCodeFallbackActions()) return false;
+            if (HasOpenMatchDetailOverlay) return false;
+            if (battleDataPanel != null && battleDataPanel.IsFilterPopupOpen) return false;
+
+            if (button == ControllerPromptButton.ActionY && currentTabIndex == TabProfile &&
+                overviewPanel != null && overviewPanel.CanEditCard)
+            {
+                overviewPanel.TriggerEditCard();
+                return true;
+            }
+
+            return false;
+        }
+
+        private void FocusActiveTab()
+        {
+            var tab = GetActiveTabToggle();
+            if (tab != null && EventSystem.current != null)
+            {
+                EventSystem.current.SetSelectedGameObject(tab.gameObject);
+            }
         }
 
         private void HandleCareerStatsUpdated(CareerStatisticsData _)
@@ -259,12 +415,68 @@ namespace Unite.UI.PlayerProfile
 
             if (mainMenuUI != null)
             {
-                mainMenuUI.ShowMainMenuUI();
+                mainMenuUI.NavigateBack();
             }
             else
             {
                 gameObject.SetActive(false);
             }
+        }
+
+        public bool TryHandleBack()
+        {
+            if (battleDataPanel != null && battleDataPanel.TryHandleBack())
+            {
+                return true;
+            }
+
+            if (!HasOpenMatchDetailOverlay) return false;
+
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.PlaySound(DefaultAudioSounds.Game_ui_cancel_01);
+            }
+
+            CloseMatchDetailOverlays();
+            return true;
+        }
+
+        public Transform ActiveFocusRoot
+        {
+            get
+            {
+                if (matchBattleInfoUI != null && matchBattleInfoUI.gameObject.activeInHierarchy)
+                {
+                    return matchBattleInfoUI.transform;
+                }
+
+                if (matchRacingInfoUI != null && matchRacingInfoUI.gameObject.activeInHierarchy)
+                {
+                    return matchRacingInfoUI.transform;
+                }
+
+                if (battleDataPanel != null && battleDataPanel.IsFilterPopupOpen)
+                {
+                    return battleDataPanel.FilterPopupFocusRoot;
+                }
+
+                return transform;
+            }
+        }
+
+        public Selectable GetDefaultSelectable()
+        {
+            if (HasOpenMatchDetailOverlay) return null;
+
+            if (tabButtons != null && currentTabIndex >= 0 && currentTabIndex < tabButtons.Length &&
+                tabButtons[currentTabIndex] != null && tabButtons[currentTabIndex].Toggle != null &&
+                tabButtons[currentTabIndex].Toggle.gameObject.activeInHierarchy &&
+                tabButtons[currentTabIndex].Toggle.IsInteractable())
+            {
+                return tabButtons[currentTabIndex].Toggle;
+            }
+
+            return backButton;
         }
 
         private void HandleMatchSelected(MatchHistoryEntry entry)

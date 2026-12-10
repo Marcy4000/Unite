@@ -173,7 +173,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -1481,7 +1481,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -2059,7 +2059,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -2143,6 +2143,7 @@ GameObject:
   m_Component:
   - component: {fileID: 137627699}
   - component: {fileID: 137627700}
+  - component: {fileID: 137627701}
   m_Layer: 5
   m_Name: WrongVersionPopup
   m_TagString: Untagged
@@ -2184,6 +2185,45 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   titleText: {fileID: 1569451144}
   messageText: {fileID: 1671887725}
+--- !u!114 &137627701
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 137627698}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5493b485b7c97907f9fd38e65264af34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Unite.UI.ControllerNavigation.ControllerMenuScope
+  scopeName: WrongVersionPopup
+  priority: 40
+  focusRootOverride: {fileID: 0}
+  defaultSelected: {fileID: 0}
+  rememberLastSelection: 0
+  autoFocusOnEnable: 1
+  confineNavigationToScope: 1
+  autoScrollIntoView: 1
+  allowRightStickScroll: 1
+  allowLeftStickScroll: 1
+  primaryScrollRect: {fileID: 1980176672}
+  excludedFromAutoFocus: []
+  excludeShortcutButtonsFromNavigation: 1
+  controllerActionOnlySelectables:
+  - {fileID: 153234277}
+  showConfirmPrompt: 1
+  defaultConfirmLabel: OK
+  handleCancelButton: 1
+  showCancelPrompt: 1
+  cancelPromptLabel: Close
+  cancelTargetButton: {fileID: 153234277}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls: []
+  useCodeFallbackActions: 1
+  menuActions: []
+  customNavigationLinks: []
 --- !u!1 &145953449
 GameObject:
   m_ObjectHideFlags: 0
@@ -2383,7 +2423,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -3384,6 +3424,7 @@ GameObject:
   m_Component:
   - component: {fileID: 236234195}
   - component: {fileID: 236234194}
+  - component: {fileID: 236234196}
   m_Layer: 5
   m_Name: CacheClearWarning
   m_TagString: Untagged
@@ -3425,6 +3466,46 @@ RectTransform:
   m_AnchoredPosition: {x: -1.5, y: 1.5}
   m_SizeDelta: {x: -4.9313965, y: -5.2128906}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &236234196
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 236234193}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5493b485b7c97907f9fd38e65264af34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Unite.UI.ControllerNavigation.ControllerMenuScope
+  scopeName: CacheClearWarning
+  priority: 25
+  focusRootOverride: {fileID: 0}
+  defaultSelected: {fileID: 2094367041}
+  rememberLastSelection: 0
+  autoFocusOnEnable: 1
+  confineNavigationToScope: 1
+  autoScrollIntoView: 1
+  allowRightStickScroll: 1
+  allowLeftStickScroll: 0
+  primaryScrollRect: {fileID: 0}
+  excludedFromAutoFocus: []
+  excludeShortcutButtonsFromNavigation: 1
+  controllerActionOnlySelectables:
+  - {fileID: 1350014737}
+  - {fileID: 1037756521}
+  showConfirmPrompt: 1
+  defaultConfirmLabel: OK
+  handleCancelButton: 1
+  showCancelPrompt: 1
+  cancelPromptLabel: Cancel
+  cancelTargetButton: {fileID: 1037756521}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls: []
+  useCodeFallbackActions: 1
+  menuActions: []
+  customNavigationLinks: []
 --- !u!1 &239579384
 GameObject:
   m_ObjectHideFlags: 0
@@ -6519,7 +6600,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -7611,6 +7692,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 504226243}
+  - component: {fileID: 504226244}
   m_Layer: 5
   m_Name: SettingsMenu
   m_TagString: Untagged
@@ -7638,6 +7720,45 @@ RectTransform:
   m_AnchoredPosition: {x: -0.25927734, y: 0.045776367}
   m_SizeDelta: {x: -1.197876, y: -1.6273193}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &504226244
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 504226242}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5493b485b7c97907f9fd38e65264af34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Unite.UI.ControllerNavigation.ControllerMenuScope
+  scopeName: Settings
+  priority: 100
+  focusRootOverride: {fileID: 0}
+  defaultSelected: {fileID: 0}
+  rememberLastSelection: 1
+  autoFocusOnEnable: 1
+  confineNavigationToScope: 1
+  autoScrollIntoView: 1
+  allowRightStickScroll: 1
+  allowLeftStickScroll: 0
+  primaryScrollRect: {fileID: 0}
+  excludedFromAutoFocus: []
+  excludeShortcutButtonsFromNavigation: 1
+  controllerActionOnlySelectables:
+  - {fileID: 1600983595}
+  showConfirmPrompt: 1
+  defaultConfirmLabel: OK
+  handleCancelButton: 1
+  showCancelPrompt: 1
+  cancelPromptLabel: Back
+  cancelTargetButton: {fileID: 1600983595}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls: []
+  useCodeFallbackActions: 1
+  menuActions: []
+  customNavigationLinks: []
 --- !u!1 &505544863
 GameObject:
   m_ObjectHideFlags: 0
@@ -10525,7 +10646,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -10652,7 +10773,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -10811,7 +10932,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -16074,7 +16195,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -16348,7 +16469,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -17694,7 +17815,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -18101,7 +18222,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -18509,6 +18630,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1073323398}
   - component: {fileID: 1073323399}
+  - component: {fileID: 1073323400}
   m_Layer: 5
   m_Name: Announcement
   m_TagString: Untagged
@@ -18553,6 +18675,46 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   messageBox: {fileID: 2002869198}
   wrongVersionPopup: {fileID: 137627700}
+--- !u!114 &1073323400
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1073323397}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5493b485b7c97907f9fd38e65264af34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Unite.UI.ControllerNavigation.ControllerMenuScope
+  scopeName: BootAnnouncement
+  priority: 30
+  focusRootOverride: {fileID: 0}
+  defaultSelected: {fileID: 0}
+  rememberLastSelection: 0
+  autoFocusOnEnable: 1
+  confineNavigationToScope: 1
+  autoScrollIntoView: 1
+  allowRightStickScroll: 1
+  allowLeftStickScroll: 1
+  primaryScrollRect: {fileID: 734007351}
+  excludedFromAutoFocus: []
+  excludeShortcutButtonsFromNavigation: 1
+  controllerActionOnlySelectables:
+  - {fileID: 727746699}
+  - {fileID: 1529765095}
+  showConfirmPrompt: 1
+  defaultConfirmLabel: OK
+  handleCancelButton: 1
+  showCancelPrompt: 1
+  cancelPromptLabel: Close
+  cancelTargetButton: {fileID: 727746699}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls: []
+  useCodeFallbackActions: 1
+  menuActions: []
+  customNavigationLinks: []
 --- !u!1 &1076876397
 GameObject:
   m_ObjectHideFlags: 0
@@ -19107,7 +19269,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -19233,7 +19395,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -19646,7 +19808,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -19847,7 +20009,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -21057,6 +21219,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1210387231}
   - component: {fileID: 1210387232}
+  - component: {fileID: 1210387233}
   m_Layer: 5
   m_Name: DownloadWindow
   m_TagString: Untagged
@@ -21098,6 +21261,45 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   titleText: {fileID: 686519897}
   messageText: {fileID: 748331870}
+--- !u!114 &1210387233
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1210387230}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5493b485b7c97907f9fd38e65264af34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Unite.UI.ControllerNavigation.ControllerMenuScope
+  scopeName: DownloadWindow
+  priority: 20
+  focusRootOverride: {fileID: 0}
+  defaultSelected: {fileID: 1183283643}
+  rememberLastSelection: 0
+  autoFocusOnEnable: 1
+  confineNavigationToScope: 1
+  autoScrollIntoView: 1
+  allowRightStickScroll: 1
+  allowLeftStickScroll: 1
+  primaryScrollRect: {fileID: 1277737843}
+  excludedFromAutoFocus: []
+  excludeShortcutButtonsFromNavigation: 1
+  controllerActionOnlySelectables:
+  - {fileID: 1368557388}
+  showConfirmPrompt: 1
+  defaultConfirmLabel: OK
+  handleCancelButton: 1
+  showCancelPrompt: 1
+  cancelPromptLabel: Close
+  cancelTargetButton: {fileID: 1368557388}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls: []
+  useCodeFallbackActions: 1
+  menuActions: []
+  customNavigationLinks: []
 --- !u!1 &1215410613
 GameObject:
   m_ObjectHideFlags: 0
@@ -21768,7 +21970,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -22045,7 +22247,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -22874,6 +23076,7 @@ GameObject:
   - component: {fileID: 1298878470}
   - component: {fileID: 1298878469}
   - component: {fileID: 1298878473}
+  - component: {fileID: 1298878474}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -22994,6 +23197,55 @@ MonoBehaviour:
   downloadWindow: {fileID: 1210387232}
   hintIcon: {fileID: 1821425116}
   audioLibrary: {fileID: 11400000, guid: 45be1bd5858a08843ac78a005edb4cc9, type: 2}
+--- !u!114 &1298878474
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1298878468}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5493b485b7c97907f9fd38e65264af34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Unite.UI.ControllerNavigation.ControllerMenuScope
+  scopeName: BootScene
+  priority: 0
+  focusRootOverride: {fileID: 0}
+  defaultSelected: {fileID: 835931150}
+  rememberLastSelection: 1
+  autoFocusOnEnable: 1
+  confineNavigationToScope: 1
+  autoScrollIntoView: 1
+  allowRightStickScroll: 1
+  allowLeftStickScroll: 0
+  primaryScrollRect: {fileID: 0}
+  excludedFromAutoFocus: []
+  excludeShortcutButtonsFromNavigation: 1
+  controllerActionOnlySelectables:
+  - {fileID: 2051081314}
+  showConfirmPrompt: 1
+  defaultConfirmLabel: OK
+  handleCancelButton: 0
+  showCancelPrompt: 0
+  cancelPromptLabel: Back
+  cancelTargetButton: {fileID: 0}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls: []
+  useCodeFallbackActions: 0
+  menuActions:
+  - button: 8
+    promptLabel: Settings
+    enabled: 1
+    showInPromptBar: 1
+    playConfirmSound: 0
+    promptOrder: 80
+    targetButton: {fileID: 2051081314}
+    onTriggered:
+      m_PersistentCalls:
+        m_Calls: []
+  customNavigationLinks: []
 --- !u!1 &1303593555
 GameObject:
   m_ObjectHideFlags: 0
@@ -23873,7 +24125,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -24303,7 +24555,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -24526,7 +24778,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -27359,7 +27611,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -27959,6 +28211,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1522618841}
+  - component: {fileID: 1522618842}
   m_Layer: 5
   m_Name: KeybindsMenu
   m_TagString: Untagged
@@ -27986,6 +28239,45 @@ RectTransform:
   m_AnchoredPosition: {x: 0.18579102, y: 0.045776367}
   m_SizeDelta: {x: -1.7191162, y: -1.1306763}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1522618842
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1522618840}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5493b485b7c97907f9fd38e65264af34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Unite.UI.ControllerNavigation.ControllerMenuScope
+  scopeName: Keybinds
+  priority: 110
+  focusRootOverride: {fileID: 0}
+  defaultSelected: {fileID: 0}
+  rememberLastSelection: 1
+  autoFocusOnEnable: 1
+  confineNavigationToScope: 1
+  autoScrollIntoView: 1
+  allowRightStickScroll: 1
+  allowLeftStickScroll: 0
+  primaryScrollRect: {fileID: 0}
+  excludedFromAutoFocus: []
+  excludeShortcutButtonsFromNavigation: 1
+  controllerActionOnlySelectables:
+  - {fileID: 1255662654}
+  showConfirmPrompt: 1
+  defaultConfirmLabel: OK
+  handleCancelButton: 1
+  showCancelPrompt: 1
+  cancelPromptLabel: Back
+  cancelTargetButton: {fileID: 1255662654}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls: []
+  useCodeFallbackActions: 1
+  menuActions: []
+  customNavigationLinks: []
 --- !u!1 &1526207941
 GameObject:
   m_ObjectHideFlags: 0
@@ -28112,7 +28404,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -29040,7 +29332,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -29659,7 +29951,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -30168,7 +30460,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -37451,7 +37743,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -39498,7 +39790,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -39624,7 +39916,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -39888,7 +40180,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -40256,6 +40548,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2075026806}
+  - component: {fileID: 2075026807}
   m_Layer: 5
   m_Name: CreditsMenu
   m_TagString: Untagged
@@ -40283,6 +40576,45 @@ RectTransform:
   m_AnchoredPosition: {x: 0.18579102, y: 0.045776367}
   m_SizeDelta: {x: -1.7191162, y: -1.1306763}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &2075026807
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2075026805}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5493b485b7c97907f9fd38e65264af34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Unite.UI.ControllerNavigation.ControllerMenuScope
+  scopeName: Credits
+  priority: 110
+  focusRootOverride: {fileID: 0}
+  defaultSelected: {fileID: 0}
+  rememberLastSelection: 1
+  autoFocusOnEnable: 1
+  confineNavigationToScope: 1
+  autoScrollIntoView: 1
+  allowRightStickScroll: 1
+  allowLeftStickScroll: 1
+  primaryScrollRect: {fileID: 348148742}
+  excludedFromAutoFocus: []
+  excludeShortcutButtonsFromNavigation: 1
+  controllerActionOnlySelectables:
+  - {fileID: 1500566398}
+  showConfirmPrompt: 1
+  defaultConfirmLabel: OK
+  handleCancelButton: 1
+  showCancelPrompt: 1
+  cancelPromptLabel: Back
+  cancelTargetButton: {fileID: 1500566398}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls: []
+  useCodeFallbackActions: 1
+  menuActions: []
+  customNavigationLinks: []
 --- !u!1 &2076098640
 GameObject:
   m_ObjectHideFlags: 0

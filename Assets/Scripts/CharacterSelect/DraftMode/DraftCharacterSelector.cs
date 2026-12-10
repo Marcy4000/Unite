@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using TMPro;
+using Unite.UI.ControllerNavigation;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -44,6 +45,17 @@ public class DraftCharacterSelector : MonoBehaviour
         }
 
         categoryDropdown.onValueChanged.AddListener(OnCategoryChange);
+
+        if (holder != null)
+        {
+            var group = holder.GetComponent<ControllerNavigationGroup>();
+            if (group == null)
+            {
+                group = holder.gameObject.AddComponent<ControllerNavigationGroup>();
+                group.Configure(ControllerNavigationGroupLayout.Grid);
+            }
+            group.MarkDirty();
+        }
     }
 
     private void OnCategoryChange(int value)
@@ -54,6 +66,8 @@ public class DraftCharacterSelector : MonoBehaviour
 
             icon.gameObject.SetActive(shouldShow);
         }
+        if (holder != null) holder.GetComponent<ControllerNavigationGroup>()?.MarkDirty();
+        ControllerNavigationManager.Instance?.RequestFocusRefresh();
     }
 
     public void UpdateUnavailablePokemons()

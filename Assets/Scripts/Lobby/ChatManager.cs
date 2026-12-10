@@ -1,11 +1,14 @@
 using System.Collections.Generic;
+using JSAM;
 using TMPro;
 using Unite.Multiplayer;
+using Unite.UI.ControllerNavigation;
+using Unite.UI.LobbyNavigation;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class ChatManager : MonoBehaviour
+public class ChatManager : MonoBehaviour, ILobbyBackHandler, ILobbyFocusProvider, IControllerActionProvider
 {
     public enum ChatChannel { Global, Private }
 
@@ -58,6 +61,77 @@ public class ChatManager : MonoBehaviour
     public int UnreadMessageCount => unreadMessages.Count;
     public ChatChannel CurrentChannel { get; private set; }
     public string SelectedPrivatePlayerId { get; private set; }
+    public bool IsChatOpen => chatContainer != null && chatContainer.activeInHierarchy;
+    public Transform ActiveFocusRoot => IsChatOpen ? chatContainer.transform : null;
+
+    public bool TryHandleBack()
+    {
+        if (!IsChatOpen) return false;
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.PlaySound(DefaultAudioSounds.Home_ui_back_01);
+        }
+        CloseChat();
+        return true;
+    }
+
+    public Selectable GetDefaultSelectable()
+    {
+        if (!IsChatOpen) return null;
+        return chatInputField;
+    }
+
+    private void Awake()
+    {
+        if (chatContainer != null)
+        {
+            var chatScope = chatContainer.GetComponent<ControllerMenuScope>();
+            if (chatScope == null)
+            {
+                chatScope = chatContainer.AddComponent<ControllerMenuScope>();
+                chatScope.Configure(name: "LobbyChat", scopePriority: 25, defaultFocus: chatInputField, cancelLabel: "Close");
+            }
+            chatScope.SetRuntimeCancelHandler(TryHandleBack, () => IsChatOpen, "Close");
+            chatScope.RegisterControllerOnlySelectable(globalChatToggle);
+            chatScope.RegisterControllerOnlySelectable(privateChatToggle);
+
+            // Exclude any Close button inside chat container handled by B (Close).
+            var buttons = chatContainer.GetComponentsInChildren<Button>(true);
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                if (buttons[i] != null && buttons[i].name.IndexOf("close", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    chatScope.RegisterControllerOnlySelectable(buttons[i]);
+                }
+            }
+        }
+    }
+
+    public void CollectControllerPrompts(List<ControllerPromptEntry> prompts, GameObject selectedObject)
+    {
+        if (!IsChatOpen) return;
+        if (globalChatToggle != null && privateChatToggle != null)
+        {
+            prompts.Add(new ControllerPromptEntry(ControllerPromptButton.LeftBumper, "Global", 60));
+            prompts.Add(new ControllerPromptEntry(ControllerPromptButton.RightBumper, "Private", 61));
+        }
+    }
+
+    public bool TryHandleControllerAction(ControllerPromptButton button, GameObject selectedObject)
+    {
+        if (!IsChatOpen) return false;
+        if (button == ControllerPromptButton.LeftBumper && globalChatToggle != null)
+        {
+            globalChatToggle.isOn = true;
+            return true;
+        }
+        if (button == ControllerPromptButton.RightBumper && privateChatToggle != null)
+        {
+            privateChatToggle.isOn = true;
+            return true;
+        }
+        return false;
+    }
 
     private void OnEnable()
     {

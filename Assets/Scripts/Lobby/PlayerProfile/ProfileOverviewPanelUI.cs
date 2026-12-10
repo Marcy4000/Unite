@@ -33,6 +33,17 @@ namespace Unite.UI.PlayerProfile
 
         private Action onEditCardRequested;
 
+        public Button EditCardButton => editCardButton;
+        public bool CanEditCard => editCardButton != null && editCardButton.gameObject.activeInHierarchy && editCardButton.IsInteractable();
+
+        public void TriggerEditCard()
+        {
+            if (CanEditCard)
+            {
+                HandleEditCardClicked();
+            }
+        }
+
         public void BindEditAction(Action onEditCard)
         {
             onEditCardRequested = onEditCard;

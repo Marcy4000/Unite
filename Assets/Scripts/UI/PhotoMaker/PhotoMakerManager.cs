@@ -9,6 +9,7 @@ using UnityEngine.UI;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using System.Threading.Tasks;
+using Unite.UI.ControllerNavigation;
 
 public class PhotoMakerManager : MonoBehaviour
 {
@@ -74,6 +75,7 @@ public class PhotoMakerManager : MonoBehaviour
         despawnTrainerButton.onClick.AddListener(DespawnTrainer);
         animationPauseToggle.onValueChanged.AddListener(OnAnimationPauseToggled);
 
+        ConfigureControllerScopes();
         SpawnTrainer();
 
         if (LoadingScreen.Instance != null)
@@ -83,6 +85,37 @@ public class PhotoMakerManager : MonoBehaviour
         else
         {
             clothesMenu.SetActive(false);
+        }
+    }
+
+    private void ConfigureControllerScopes()
+    {
+        var scope = GetComponent<ControllerMenuScope>();
+        if (scope == null)
+        {
+            scope = gameObject.AddComponent<ControllerMenuScope>();
+            scope.Configure(name: "PhotoMaker", scopePriority: 0, showCancel: false, handleCancel: false);
+        }
+
+        scope.SetRuntimeButtonAction(ControllerPromptButton.LeftBumper, "Prev Trainer", prevTrainerButton, promptOrder: 55);
+        scope.SetRuntimeButtonAction(ControllerPromptButton.RightBumper, "Next Trainer", nextTrainerButton, promptOrder: 56);
+        scope.SetRuntimeButtonAction(ControllerPromptButton.ActionY, "Spawn Trainer", spawnTrainerButton, promptOrder: 30);
+        scope.SetRuntimeAction(ControllerPromptButton.ActionX, "Pause Anim", () =>
+        {
+            if (animationPauseToggle != null) animationPauseToggle.isOn = !animationPauseToggle.isOn;
+        }, () => animationPauseToggle != null && animationPauseToggle.gameObject.activeInHierarchy, promptOrder: 25);
+        scope.RegisterControllerOnlySelectable(animationPauseToggle);
+
+        if (clothesMenu != null && clothesMenu.GetComponent<ControllerMenuScope>() == null)
+        {
+            var clothesScope = clothesMenu.AddComponent<ControllerMenuScope>();
+            clothesScope.Configure(name: "PhotoMakerClothes", scopePriority: 20, cancelLabel: "Close");
+            clothesScope.SetRuntimeCancelHandler(() =>
+            {
+                if (!clothesMenu.activeInHierarchy) return false;
+                clothesMenu.SetActive(false);
+                return true;
+            }, () => clothesMenu.activeInHierarchy, "Close");
         }
     }
 

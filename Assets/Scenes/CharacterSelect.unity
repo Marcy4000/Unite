@@ -1353,7 +1353,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -1729,6 +1729,7 @@ GameObject:
   m_Component:
   - component: {fileID: 689673417}
   - component: {fileID: 689673418}
+  - component: {fileID: 689673419}
   m_Layer: 5
   m_Name: PreviewEnemiesScreen
   m_TagString: Untagged
@@ -1776,6 +1777,64 @@ MonoBehaviour:
   draftPlayerHolderBlue: {fileID: 113539797}
   draftPlayerHolderOrange: {fileID: 1779826632}
   draftTimerUI: {fileID: 1862211564}
+--- !u!114 &689673419
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 689673416}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5493b485b7c97907f9fd38e65264af34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Unite.UI.ControllerNavigation.ControllerMenuScope
+  scopeName: CharacterSelectPreview
+  priority: 0
+  focusRootOverride: {fileID: 0}
+  defaultSelected: {fileID: 0}
+  rememberLastSelection: 1
+  autoFocusOnEnable: 1
+  confineNavigationToScope: 1
+  autoScrollIntoView: 1
+  allowRightStickScroll: 1
+  allowLeftStickScroll: 0
+  primaryScrollRect: {fileID: 0}
+  excludedFromAutoFocus: []
+  excludeShortcutButtonsFromNavigation: 1
+  controllerActionOnlySelectables: []
+  showConfirmPrompt: 1
+  defaultConfirmLabel: OK
+  handleCancelButton: 0
+  showCancelPrompt: 0
+  cancelPromptLabel: Back
+  cancelTargetButton: {fileID: 0}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls: []
+  useCodeFallbackActions: 0
+  menuActions:
+  - button: 2
+    promptLabel: Battle Prep
+    enabled: 1
+    showInPromptBar: 1
+    playConfirmSound: 0
+    promptOrder: 30
+    targetButton: {fileID: 1337266164}
+    onTriggered:
+      m_PersistentCalls:
+        m_Calls: []
+  - button: 3
+    promptLabel: Choose Path
+    enabled: 1
+    showInPromptBar: 1
+    playConfirmSound: 0
+    promptOrder: 40
+    targetButton: {fileID: 4406919122569453332}
+    onTriggered:
+      m_PersistentCalls:
+        m_Calls: []
+  customNavigationLinks: []
 --- !u!1 &711608011
 GameObject:
   m_ObjectHideFlags: 0
@@ -2732,6 +2791,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1088047923}
+  - component: {fileID: 1088047924}
   m_Layer: 5
   m_Name: MainScreen
   m_TagString: Untagged
@@ -2763,6 +2823,64 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1088047924
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1088047922}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5493b485b7c97907f9fd38e65264af34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Unite.UI.ControllerNavigation.ControllerMenuScope
+  scopeName: CharacterSelect
+  priority: 0
+  focusRootOverride: {fileID: 0}
+  defaultSelected: {fileID: 0}
+  rememberLastSelection: 1
+  autoFocusOnEnable: 1
+  confineNavigationToScope: 1
+  autoScrollIntoView: 1
+  allowRightStickScroll: 1
+  allowLeftStickScroll: 0
+  primaryScrollRect: {fileID: 0}
+  excludedFromAutoFocus: []
+  excludeShortcutButtonsFromNavigation: 1
+  controllerActionOnlySelectables: []
+  showConfirmPrompt: 1
+  defaultConfirmLabel: OK
+  handleCancelButton: 0
+  showCancelPrompt: 0
+  cancelPromptLabel: Back
+  cancelTargetButton: {fileID: 0}
+  onCancel:
+    m_PersistentCalls:
+      m_Calls: []
+  useCodeFallbackActions: 0
+  menuActions:
+  - button: 2
+    promptLabel: Battle Prep
+    enabled: 1
+    showInPromptBar: 1
+    playConfirmSound: 0
+    promptOrder: 30
+    targetButton: {fileID: 101011291}
+    onTriggered:
+      m_PersistentCalls:
+        m_Calls: []
+  - button: 3
+    promptLabel: Choose Path
+    enabled: 1
+    showInPromptBar: 1
+    playConfirmSound: 0
+    promptOrder: 40
+    targetButton: {fileID: 4406919122569453332}
+    onTriggered:
+      m_PersistentCalls:
+        m_Calls: []
+  customNavigationLinks: []
 --- !u!1 &1223861765
 GameObject:
   m_ObjectHideFlags: 0
@@ -4783,7 +4901,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -6063,6 +6181,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 451f4f8a562254fd0b7bbda7aa592d9f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LanePickerUI
+--- !u!114 &4406919122569453332 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4673832979098263883, guid: bdcd5ccecdb0b5f2caca1ef975899134,
+    type: 3}
+  m_PrefabInstance: {fileID: 4406919122569453330}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

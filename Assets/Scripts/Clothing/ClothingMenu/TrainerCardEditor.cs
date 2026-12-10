@@ -1,8 +1,11 @@
+using System.Collections.Generic;
 using TMPro;
+using Unite.UI.ControllerNavigation;
+using Unite.UI.LobbyNavigation;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class TrainerCardEditor : MonoBehaviour
+public class TrainerCardEditor : MonoBehaviour, ILobbyMenuExitHandler, IControllerActionProvider
 {
     [SerializeField] private TMP_Dropdown animationDropdown;
     [SerializeField] private Slider xPosSlider, yPosSlider, rotationSlider, scaleSlider;
@@ -13,12 +16,20 @@ public class TrainerCardEditor : MonoBehaviour
     [SerializeField] private GameObject normalMenu;
     [SerializeField] private TrainerCardEditorMenu backgroundMenu, frameMenu;
 
+    private int lastSavedFrame = -1;
+
     private void Start()
     {
         clothesMenuSelector.OnSelectedMenuChanged += OnSelectedMenuChanged;
 
         backgroundMenu.OnItemSelected += UpdateBackground;
         frameMenu.OnItemSelected += UpdateFrame;
+
+        var parentScope = GetComponentInParent<ControllerMenuScope>();
+        if (parentScope != null && clothesMenuSelector != null && clothesMenuSelector.MenuToggles != null)
+        {
+            parentScope.RegisterControllerOnlySelectables(clothesMenuSelector.MenuToggles);
+        }
     }
 
     private void OnEnable()
@@ -42,6 +53,67 @@ public class TrainerCardEditor : MonoBehaviour
         animationDropdown.onValueChanged.AddListener(UpdateAnimation);
 
         trainerCardUI.Initialize(playerClothesInfo);
+    }
+
+    private void OnDisable()
+    {
+        if (xPosSlider != null) xPosSlider.onValueChanged.RemoveListener(UpdateXPos);
+        if (yPosSlider != null) yPosSlider.onValueChanged.RemoveListener(UpdateYPos);
+        if (rotationSlider != null) rotationSlider.onValueChanged.RemoveListener(UpdateRotation);
+        if (scaleSlider != null) scaleSlider.onValueChanged.RemoveListener(UpdateScale);
+        if (animationDropdown != null) animationDropdown.onValueChanged.RemoveListener(UpdateAnimation);
+    }
+
+    public void OnNavigateBackExit()
+    {
+        SaveClothingChanges();
+    }
+
+    public void SelectPrevTab()
+    {
+        if (clothesMenuSelector != null && clothesMenuSelector.CategoryCount > 1)
+        {
+            clothesMenuSelector.CycleCategory(-1);
+        }
+    }
+
+    public void SelectNextTab()
+    {
+        if (clothesMenuSelector != null && clothesMenuSelector.CategoryCount > 1)
+        {
+            clothesMenuSelector.CycleCategory(1);
+        }
+    }
+
+    public void CollectControllerPrompts(List<ControllerPromptEntry> prompts, GameObject selectedObject)
+    {
+        var scope = GetComponentInParent<ControllerMenuScope>();
+        if (scope != null && !scope.ShouldUseCodeFallbackActions()) return;
+        if (clothesMenuSelector != null && clothesMenuSelector.CategoryCount > 1)
+        {
+            prompts.Add(new ControllerPromptEntry(ControllerPromptButton.LeftBumper, "Prev Tab", 60));
+            prompts.Add(new ControllerPromptEntry(ControllerPromptButton.RightBumper, "Next Tab", 61));
+        }
+    }
+
+    public bool TryHandleControllerAction(ControllerPromptButton button, GameObject selectedObject)
+    {
+        var scope = GetComponentInParent<ControllerMenuScope>();
+        if (scope != null && !scope.ShouldUseCodeFallbackActions()) return false;
+        if (clothesMenuSelector != null && clothesMenuSelector.CategoryCount > 1)
+        {
+            if (button == ControllerPromptButton.LeftBumper)
+            {
+                clothesMenuSelector.CycleCategory(-1);
+                return true;
+            }
+            if (button == ControllerPromptButton.RightBumper)
+            {
+                clothesMenuSelector.CycleCategory(1);
+                return true;
+            }
+        }
+        return false;
     }
 
     private void OnSelectedMenuChanged(ClothingType clothingType)
@@ -117,6 +189,10 @@ public class TrainerCardEditor : MonoBehaviour
 
     public void SaveClothingChanges()
     {
+        if (lastSavedFrame == Time.frameCount) return;
+        lastSavedFrame = Time.frameCount;
+
+        if (LobbyController.Instance?.Player == null) return;
         PlayerClothesInfo playerClothesInfo = GetPlayerClothesInfo();
         PlayerPrefs.SetString("ClothingInfo", playerClothesInfo.Serialize());
     }
@@ -132,5 +208,4 @@ public class TrainerCardEditor : MonoBehaviour
         backgroundMenu.gameObject.SetActive(index == 1);
         frameMenu.gameObject.SetActive(index == 2);
     }
-    
 }

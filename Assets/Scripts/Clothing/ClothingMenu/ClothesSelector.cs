@@ -1,10 +1,14 @@
 using System.Collections;
+using System.Collections.Generic;
+using JSAM;
 using TMPro;
 using UI.ThreeDimensional;
+using Unite.UI.ControllerNavigation;
+using Unite.UI.LobbyNavigation;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class ClothesSelector : MonoBehaviour
+public class ClothesSelector : MonoBehaviour, ILobbyBackHandler, ILobbyFocusProvider, ILobbyMenuExitHandler, IControllerActionProvider
 {
     [SerializeField] private GameObject selectionPrefab;
 
@@ -26,10 +30,99 @@ public class ClothesSelector : MonoBehaviour
     private ClothingType currentMenu;
 
     private bool isShowingColorPickers;
+    private int lastSavedFrame = -1;
 
     private PlayerClothesInfo localPlayerClothesInfo;
 
     public PlayerClothesInfo LocalPlayerClothesInfo => localPlayerClothesInfo;
+    public bool IsShowingColorPickers => isShowingColorPickers && colorPickersHolder != null && colorPickersHolder.activeInHierarchy;
+    public Transform ActiveFocusRoot => IsShowingColorPickers ? colorPickersHolder.transform : transform;
+
+    public bool TryHandleBack()
+    {
+        if (!IsShowingColorPickers) return false;
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.PlaySound(DefaultAudioSounds.Home_ui_back_01);
+        }
+        CloseColorPickers();
+        return true;
+    }
+
+    public Selectable GetDefaultSelectable()
+    {
+        return null;
+    }
+
+    public void OnNavigateBackExit()
+    {
+        SaveClothingChanges();
+    }
+
+    public void SelectPrevCategory()
+    {
+        if (IsShowingColorPickers) return;
+        if (clothesMenuSelector != null && clothesMenuSelector.CategoryCount > 1)
+        {
+            clothesMenuSelector.CycleCategory(-1);
+        }
+    }
+
+    public void SelectNextCategory()
+    {
+        if (IsShowingColorPickers) return;
+        if (clothesMenuSelector != null && clothesMenuSelector.CategoryCount > 1)
+        {
+            clothesMenuSelector.CycleCategory(1);
+        }
+    }
+
+    public void CollectControllerPrompts(List<ControllerPromptEntry> prompts, GameObject selectedObject)
+    {
+        var scope = GetComponentInParent<ControllerMenuScope>();
+        if (scope != null && !scope.ShouldUseCodeFallbackActions()) return;
+        if (IsShowingColorPickers) return;
+
+        if (colorPickersHolder != null)
+        {
+            prompts.Add(new ControllerPromptEntry(ControllerPromptButton.ActionY, "Colors", 30));
+        }
+
+        if (clothesMenuSelector != null && clothesMenuSelector.CategoryCount > 1)
+        {
+            prompts.Add(new ControllerPromptEntry(ControllerPromptButton.LeftBumper, "Prev", 60));
+            prompts.Add(new ControllerPromptEntry(ControllerPromptButton.RightBumper, "Next", 61));
+        }
+    }
+
+    public bool TryHandleControllerAction(ControllerPromptButton button, GameObject selectedObject)
+    {
+        var scope = GetComponentInParent<ControllerMenuScope>();
+        if (scope != null && !scope.ShouldUseCodeFallbackActions()) return false;
+        if (IsShowingColorPickers) return false;
+
+        if (button == ControllerPromptButton.ActionY && colorPickersHolder != null)
+        {
+            ToggleColorPickers();
+            return true;
+        }
+
+        if (clothesMenuSelector != null && clothesMenuSelector.CategoryCount > 1)
+        {
+            if (button == ControllerPromptButton.LeftBumper)
+            {
+                clothesMenuSelector.CycleCategory(-1);
+                return true;
+            }
+            if (button == ControllerPromptButton.RightBumper)
+            {
+                clothesMenuSelector.CycleCategory(1);
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     private void Start()
     {
@@ -66,6 +159,37 @@ public class ClothesSelector : MonoBehaviour
         isShowingColorPickers = false;
         colorPickersHolder.SetActive(isShowingColorPickers);
 
+        if (colorPickersHolder != null && colorPickersHolder.GetComponent<ControllerMenuScope>() == null)
+        {
+            var colorScope = colorPickersHolder.AddComponent<ControllerMenuScope>();
+            colorScope.Configure(name: "ClothesColorPicker", scopePriority: 20, cancelLabel: "Close");
+            colorScope.SetRuntimeCancelHandler(TryHandleBack, () => IsShowingColorPickers, "Close");
+        }
+
+        // Exclude category tabs (switched via L/R) and back/color-picker buttons (triggered via B/Y) from stick navigation.
+        var parentScope = GetComponentInParent<ControllerMenuScope>();
+        if (parentScope != null)
+        {
+            if (clothesMenuSelector != null && clothesMenuSelector.MenuToggles != null)
+            {
+                parentScope.RegisterControllerOnlySelectables(clothesMenuSelector.MenuToggles);
+            }
+
+            var buttons = GetComponentsInChildren<Button>(true);
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                var btn = buttons[i];
+                if (btn == null) continue;
+                if (colorPickersHolder != null && btn.transform.IsChildOf(colorPickersHolder.transform)) continue;
+                string n = btn.name;
+                if (n.IndexOf("back", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    n.IndexOf("color", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    parentScope.RegisterControllerOnlySelectable(btn);
+                }
+            }
+        }
+
         InitializeMenuItems(playerClothesInfo.IsMale);
     }
 
@@ -94,6 +218,7 @@ public class ClothesSelector : MonoBehaviour
 
     private void OnDisable()
     {
+        CloseColorPickers();
         trainerModel = null;
     }
 
@@ -145,9 +270,15 @@ public class ClothesSelector : MonoBehaviour
 
     public void SaveClothingChanges()
     {
+        if (lastSavedFrame == Time.frameCount) return;
+        lastSavedFrame = Time.frameCount;
+
         PlayerPrefs.SetString("ClothingInfo", localPlayerClothesInfo.Serialize());
 
-        LobbyController.Instance.UpdatePlayerClothes(localPlayerClothesInfo);
+        if (LobbyController.Instance != null)
+        {
+            LobbyController.Instance.UpdatePlayerClothes(localPlayerClothesInfo);
+        }
     }
 
     private void ChangeHairColor(Color color)
@@ -177,20 +308,21 @@ public class ClothesSelector : MonoBehaviour
     public void ToggleColorPickers()
     {
         isShowingColorPickers = !isShowingColorPickers;
-        colorPickersHolder.SetActive(isShowingColorPickers);
+        if (colorPickersHolder != null) colorPickersHolder.SetActive(isShowingColorPickers);
     }
 
     public void CloseColorPickers()
     {
         isShowingColorPickers = false;
-        colorPickersHolder.SetActive(isShowingColorPickers);
+        if (colorPickersHolder != null) colorPickersHolder.SetActive(isShowingColorPickers);
     }
 
     #if UNITY_EDITOR
     private void Update()
     {
-        if (UnityEngine.InputSystem.Keyboard.current.pKey.wasPressedThisFrame)
-        { 
+        if (UnityEngine.InputSystem.Keyboard.current != null &&
+            UnityEngine.InputSystem.Keyboard.current.pKey.wasPressedThisFrame)
+        {
             Debug.Log("Clothing Info: " + localPlayerClothesInfo.Serialize());
         }
     }
